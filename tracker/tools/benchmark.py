@@ -35,6 +35,8 @@ CPU_BUDGET_PERCENT = 35.0
 MIN_FPS = 20.0
 DEFAULT_SECONDS = 30.0
 WARMUP_FRAMES = 10
+# Below this many letters, p95 is really just the slowest one.
+FEW_LETTERS = 20
 CAMERA_WAIT_SECONDS = 15.0
 GAME_CONFIG = Path(__file__).resolve().parents[2] / "game" / "content" / "config" / "tracker.json"
 CONFIG_KEYS = ("min_confidence", "hold_frames", "release_frames")
@@ -116,7 +118,8 @@ class Result:
     frames: int
     find_ms: list[float]
     predict_ms: list[float]
-    latencies: list[tuple[str, float]]  # (letter, ms)
+    latencies: list[tuple[str, float]]  # (letter, ms) from the hand held steady: the budget
+    guess_latencies: list[tuple[str, float]]  # (letter, ms) from the first guess, shape still forming
     hold_frames: int
     min_confidence: float
     config_source: str
@@ -137,17 +140,21 @@ def cpu_percent(cpu_seconds: float, wall_seconds: float, cores: int) -> float:
 
 
 def streak_latencies(
-    frames: list[tuple[float, str | None]], accepted: list[tuple[float, str]]
+    frames: list[tuple[float, str | None, float]],
+    accepted: list[tuple[float, str]],
+    min_confidence: float = 0.0,
 ) -> list[tuple[str, float]]:
-    """For each accepted letter, ms from the first frame of the run of that guess to its sending.
+    """For each accepted letter, ms from the first frame of the unbroken run of that guess to its sending.
 
-    `frames` is (time the frame was read, the model's guess or None), in time order.
+    `frames` is (time the frame was read, the model's guess or None, its confidence), in time order.
+    With min_confidence set, the run only counts confident frames: the frames the smoother counts,
+    which is when the hand is held steady in the shape. With 0, it starts at the first guess.
     """
     results = []
     for sent_at, letter in accepted:
         start = None
-        for frame_at, seen in reversed([f for f in frames if f[0] <= sent_at]):
-            if seen != letter:
+        for frame_at, seen, confidence in reversed([f for f in frames if f[0] <= sent_at]):
+            if seen != letter or confidence < min_confidence:
                 break
             start = frame_at
         if start is not None:
@@ -215,14 +222,15 @@ def run(
         finder.ms.clear()
         model.ms.clear()
         sender.letters.clear()
-        frames: list[tuple[float, str | None]] = []
+        frames: list[tuple[float, str | None, float]] = []
         wall_start, cpu_start = clock(), cpu_clock()
         while clock() - wall_start < seconds:
             before = finder.calls
             if not tracker.step():
                 break
             if finder.calls > before:
-                frames.append((finder.last_start, tracker.top[0] if tracker.top else None))
+                letter, confidence = tracker.top if tracker.top else (None, 0.0)
+                frames.append((finder.last_start, letter, confidence))
         wall, cpu = clock() - wall_start, cpu_clock() - cpu_start
     finally:
         tracker.close()
@@ -235,7 +243,8 @@ def run(
         frames=len(frames),
         find_ms=finder.ms,
         predict_ms=model.ms,
-        latencies=streak_latencies(frames, sender.letters),
+        latencies=streak_latencies(frames, sender.letters, tracker.settings.min_confidence),
+        guess_latencies=streak_latencies(frames, sender.letters),
         hold_frames=tracker.settings.hold_frames,
         min_confidence=tracker.settings.min_confidence,
         config_source="game/content/config/tracker.json" if config else "tracker defaults",
@@ -245,6 +254,13 @@ def run(
 
 def _ms(value: float | None) -> str:
     return "  n/a" if value is None else f"{value:5.1f}"
+
+
+def _spread(values: list[float]) -> str:
+    return (
+        f"p50 {percentile(values, 50) or 0:.0f} ms, p95 {percentile(values, 95) or 0:.0f} ms, "
+        f"max {max(values, default=0):.0f} ms"
+    )
 
 
 def _verdict(ok: bool) -> str:
@@ -274,13 +290,14 @@ def format_report(result: Result) -> list[str]:
         f"Letters accepted: {len(result.latencies)}",
     ]
     latency_ms = [ms for _letter, ms in result.latencies]
+    guess_ms = [ms for _letter, ms in result.guess_latencies]
     if result.latencies:
         lines.append("  " + ", ".join(f"{letter} {ms:.0f} ms" for letter, ms in result.latencies))
-        lines.append(
-            f"Latency p50 {percentile(latency_ms, 50):.0f} ms, p95 {percentile(latency_ms, 95):.0f} ms, "
-            f"max {max(latency_ms):.0f} ms"
-        )
+        lines.append(f"Latency, hand steady to sent: {_spread(latency_ms)}")
+        lines.append(f"Latency, first guess to sent (includes forming the shape): {_spread(guess_ms)}")
         lines.append("  (from the frame reaching Python; the camera's own delay, often 30 to 70 ms, is not in it)")
+        if len(latency_ms) < FEW_LETTERS:
+            lines.append(f"  Only {len(latency_ms)} letters: p95 is close to the slowest one. Run longer for more.")
     lines += [
         f"CPU: {cpu:.0f}% of the whole machine ({busy_cores:.1f} cores busy)",
         "",
@@ -292,7 +309,8 @@ def format_report(result: Result) -> list[str]:
         lines.append("  ----  letter latency not measured: no letters accepted. Hold trained letters still.")
     else:
         lines.append(
-            f"  {_verdict(p95 < LATENCY_BUDGET_MS)}  letter latency p95 {p95:.0f} ms (under {LATENCY_BUDGET_MS:.0f})"
+            f"  {_verdict(p95 < LATENCY_BUDGET_MS)}  letter latency p95 {p95:.0f} ms, hand steady to sent "
+            f"(under {LATENCY_BUDGET_MS:.0f})"
         )
     lines.append(f"  {_verdict(cpu < CPU_BUDGET_PERCENT)}  CPU {cpu:.0f}% (under {CPU_BUDGET_PERCENT:.0f}%)")
     return lines

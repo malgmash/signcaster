@@ -92,6 +92,7 @@ def make_result(**changes: Any) -> Any:
         find_ms=[10.0, 12.0],
         predict_ms=[0.1],
         latencies=[("A", 200.0), ("D", 250.0)],
+        guess_latencies=[("A", 300.0), ("D", 400.0)],
         hold_frames=6,
         min_confidence=0.8,
         config_source="tracker defaults",
@@ -112,20 +113,32 @@ def test_cpu_percent_is_a_share_of_the_whole_machine() -> None:
 
 
 def test_latency_counts_from_the_start_of_the_unbroken_run() -> None:
-    frames = [(0.0, None), (0.1, "A"), (0.2, "A"), (0.3, "B"), (0.4, "A"), (0.5, "A"), (0.6, "A")]
+    frames = [(0.0, None, 0.0), (0.1, "A", 0.9), (0.2, "A", 0.9), (0.3, "B", 0.9)]
+    frames += [(0.4, "A", 0.9), (0.5, "A", 0.9), (0.6, "A", 0.9)]
     # The A run that led to the accept starts at 0.4; the earlier A at 0.1 was broken by B.
     [(letter, ms)] = bench.streak_latencies(frames, [(0.65, "A")])
     assert letter == "A" and ms == pytest.approx(250.0)
 
 
+def test_steady_latency_starts_at_the_first_confident_frame() -> None:
+    # The hand forms the shape (guessed A, unsure) at 0.1 and 0.2, then holds it steady from 0.3.
+    frames = [(0.1, "A", 0.4), (0.2, "A", 0.6), (0.3, "A", 0.9), (0.4, "A", 0.95), (0.5, "A", 0.9)]
+    [(_letter, steady)] = bench.streak_latencies(frames, [(0.55, "A")], min_confidence=0.8)
+    [(_letter, from_guess)] = bench.streak_latencies(frames, [(0.55, "A")])
+    assert steady == pytest.approx(250.0)
+    assert from_guess == pytest.approx(450.0)
+
+
 def test_a_letter_with_no_matching_frame_is_skipped() -> None:
-    assert bench.streak_latencies([(0.1, "B")], [(0.2, "A")]) == []
+    assert bench.streak_latencies([(0.1, "B", 0.9)], [(0.2, "A")]) == []
 
 
 def test_report_passes_and_fails_each_budget() -> None:
     passing = "\n".join(bench.format_report(make_result()))
     assert "PASS  frame rate 30 fps" in passing
     assert "PASS  letter latency p95 248 ms" in passing
+    assert "first guess to sent (includes forming the shape): p50 350 ms" in passing
+    assert "Only 2 letters" in passing
     assert "PASS  CPU 5%" in passing
     failing = "\n".join(bench.format_report(make_result(frames=150, latencies=[("A", 400.0)], cpu_seconds=32.0)))
     assert "FAIL  frame rate 15 fps" in failing
