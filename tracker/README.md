@@ -59,3 +59,12 @@ It prints a report and saves `models/letters.npz`. Then restart the tracker to l
 - **Confusion matrix:** rows are the letter signed, columns the letter the model said. Numbers off the diagonal are mix-ups. A big number in row D, column G means D was often read as G.
 - **With only one signer**, the tool warns you: the score then tests the same person on other frames, so it looks better than it really is.
 - **k-NN vs logistic regression:** both are scored. Only logistic regression is saved, because a k-NN model is a copy of every recording, and the model file must be safe to share.
+- **Letters only one signer recorded**, the tool warns you: the model trained without that signer has never seen those letters, so they score 0% and the total means nothing until everyone records the same letters.
+
+## Benchmark
+
+```powershell
+.venv\Scripts\python tools\benchmark.py --seconds 30
+```
+
+Close the game and any running tracker first. For 30 seconds, sign letters you trained: hold each still until it prints, then drop your hand. It reports frame rate, time per stage, letter latency and CPU, with PASS or FAIL against the budgets in docs/ARCHITECTURE.md. Nothing is sent anywhere. Add `--show` to see the preview, but that adds CPU.
