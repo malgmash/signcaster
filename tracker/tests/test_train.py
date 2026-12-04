@@ -61,6 +61,19 @@ def test_one_signer_warns_that_the_score_is_too_kind(tmp_path: Path) -> None:
     assert out.is_file()
 
 
+def test_letters_only_one_signer_recorded_get_a_warning(tmp_path: Path) -> None:
+    data_dir = tmp_path / "data"
+    record_fake_signers(data_dir, ["amy", "ben"])
+    # Only amy records an extra letter, like Mustapha recording the alphabet before Malama.
+    rng = np.random.default_rng(5)
+    append_take(sample_path(data_dir, "amy", "M"), rng.random((30, 21, 3)), 1.0, "right", "M")
+    lines: list[str] = []
+    assert load_train().main(["--data", str(data_dir), "--out", str(tmp_path / "x.npz")], show=lines.append) == 0
+    warnings = [line for line in lines if "no other signer recorded" in line]
+    assert len(warnings) == 1
+    assert "recorded M," in warnings[0] and "amy's score" in warnings[0]
+
+
 def test_no_recordings_explains_what_to_do(tmp_path: Path) -> None:
     lines: list[str] = []
     assert load_train().main(["--data", str(tmp_path), "--out", str(tmp_path / "x.npz")], show=lines.append) == 1

@@ -65,6 +65,20 @@ def splits_for(data: Dataset, show: Callable[[str], None]) -> list[tuple[str, np
     return [(f"{signers[0]} (random frames)", train, test)]
 
 
+def unseen_letters(data: Dataset, splits: list[tuple[str, np.ndarray, np.ndarray]]) -> dict[str, list[str]]:
+    """For each held-out signer, the letters they signed that the training side never did.
+
+    A model cannot say a letter it never saw, so those letters always score 0% and drag the
+    held-out score down for a reason that has nothing to do with how well it reads hands.
+    """
+    missing = {}
+    for held, train, test in splits:
+        letters = sorted(set(data.letters[test].tolist()) - set(data.letters[train].tolist()))
+        if letters:
+            missing[held] = letters
+    return missing
+
+
 def cross_predict(name: str, data: Dataset, splits: list[tuple[str, np.ndarray, np.ndarray]]) -> np.ndarray:
     """Each sample's prediction from a model that never saw that sample's signer."""
     # "" marks samples no split tested (only happens with the one-signer random split).
@@ -120,6 +134,11 @@ def main(argv: list[str] | None = None, show: Callable[[str], None] = print) -> 
     if data.skipped:
         show(f"Skipped {data.skipped} broken samples.")
     splits = splits_for(data, show)
+    for held, missing in unseen_letters(data, splits).items():
+        show(
+            f"\nWARNING: no other signer recorded {''.join(missing)}, so {held}'s score on those letters\n"
+            "is always 0% and means nothing. Have every signer record the same letters."
+        )
     scores = {}
     for name in (KNN, LOGISTIC):
         predicted = cross_predict(name, data, splits)
