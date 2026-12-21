@@ -10,7 +10,7 @@ Check the box when the milestone is merged and playtested.
 | M1 | Engine skeleton | `01-engine-skeleton.md` | Person A | [x] |
 | M2 | Read it loop with the debug skin | `02-read-it-loop.md` | Person A | [x] |
 | M3 | QB skin, first drive | `03-qb-skin-v1.md` | Person B | [x] |
-| M4 | Tracker sidecar and fake tracker | `04-tracker-sidecar.md` | Person A | [ ] |
+| M4 | Tracker sidecar and fake tracker | `04-tracker-sidecar.md` | Person A | [x] |
 | M5 | Letter recording and classifier | `05-letter-classifier.md` | Person A | [ ] |
 | M6 | Sign it in the game | `06-sign-it-integration.md` | Person A and B | [ ] |
 | M7 | Progression and difficulty | `07-progression-difficulty.md` | Person A | [ ] |
