@@ -20,11 +20,11 @@ Goal: the tracker recognizes static fingerspelled letters from landmarks and sen
 Do this:
 1. features.py (pure functions): normalize 21 landmarks (wrist at origin, scale by palm size, optional mirror for left-handed signers), then build a feature vector of normalized coordinates plus finger joint angles. Unit test each step with hand-made point sets.
 2. tools/record.py: a recording tool that saves landmarks only (never images) to tracker/data/<signer_id>/<letter>.npz. Before recording, print a consent line and require the person to type "yes". Show a countdown, record N samples per letter, and allow redo. signer_id is a nickname, not a real name.
-3. tools/train.py: train a small classifier with scikit-learn (start with k-nearest neighbors and logistic regression, keep the better one). Split train and test BY SIGNER so we measure how it works on a new person, not just the person who recorded it. Print accuracy per letter and a confusion matrix. Save the model to tracker/models/letters.joblib.
+3. tools/train.py: train a small classifier with scikit-learn. Score k-nearest neighbors and logistic regression, but save only logistic regression: its weights go to tracker/models/letters.npz as plain arrays, never a pickle or joblib file, so loading the model cannot run code and the tracker predicts with numpy alone. Split train and test BY SIGNER so we measure how it works on a new person, not just the person who recorded it. Print accuracy per letter and a confusion matrix.
 4. smoothing.py (pure, heavily tested): accept a letter only when the same top prediction holds for hold_frames frames with confidence >= min_confidence; do not repeat it until release_frames frames of a different shape or no hand. Values come from the config message.
-5. classifier.py: load the model, predict probabilities, return the top letter and confidence.
+5. classifier.py: load letters.npz, predict probabilities with numpy, return the top letter and confidence.
 6. Wire it into __main__.py so letter messages are sent. Respect mirror and expect hints exactly as the protocol doc says: the hint may only break ties, never invent a letter.
-7. Add scikit-learn and joblib to pyproject.toml (this is the approved dependency change for this milestone).
+7. Add scikit-learn to pyproject.toml as an optional "train" extra (this is the approved dependency change for this milestone). Only tools/train.py needs it, so players never install it.
 
 Rules:
 - Do not write descriptions of how letters are signed. We record real people signing, checked by someone who knows ASL.
