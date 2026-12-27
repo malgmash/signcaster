@@ -145,6 +145,18 @@ def validate_word_packs(rep: Report, group_ids: set[str]) -> None:
                 rep.warn(w_where, "word_sign pack entry has no sign media yet")
 
 
+def gameplay_keys(value) -> set[str]:
+    """Find forbidden gameplay fields anywhere inside a cosmetic item."""
+    if isinstance(value, dict):
+        found = GAMEPLAY_KEYS & set(value)
+        for child in value.values():
+            found |= gameplay_keys(child)
+        return found
+    if isinstance(value, list):
+        return set().union(*(gameplay_keys(child) for child in value))
+    return set()
+
+
 def validate_store(rep: Report, group_ids: set[str]) -> None:
     all_ids: set[str] = set()
     for mode in ("qb", "wizard"):
@@ -163,7 +175,7 @@ def validate_store(rep: Report, group_ids: set[str]) -> None:
             i_where = f"{where} items[{i}]"
             if not require(item, ["id", "name", "slot", "price", "unlock", "art"], i_where, rep):
                 continue
-            bad = GAMEPLAY_KEYS & set(item)
+            bad = gameplay_keys(item)
             if bad:
                 rep.error(i_where, f"store items are cosmetic only, remove gameplay keys {sorted(bad)}")
             if not str(item["id"]).startswith(f"{mode}.") or not ID_RE.match(str(item["id"])):
@@ -173,11 +185,16 @@ def validate_store(rep: Report, group_ids: set[str]) -> None:
             all_ids.add(item["id"])
             if item["slot"] not in SLOTS[mode]:
                 rep.error(i_where, f"slot '{item['slot']}' is not valid for {mode}: {sorted(SLOTS[mode])}")
-            if not isinstance(item["price"], int) or item["price"] < 0:
+            if type(item["price"]) is not int or item["price"] < 0:
                 rep.error(i_where, "price must be a whole number >= 0")
             elif item["price"] == 0:
                 free_slots.add(item["slot"])
+                if item["unlock"] is not None:
+                    rep.error(i_where, "free starting items must have no unlock requirement")
             check_unlock(item["unlock"], i_where, rep, allow_default=False, group_ids=group_ids)
+            if isinstance(item["unlock"], dict) and item["unlock"].get("type") == "level":
+                if not str(item["unlock"].get("level_id", "")).startswith(f"{mode}."):
+                    rep.error(i_where, "level unlock must belong to the catalog's mode")
             art = str(item["art"])
             if not art.startswith(f"res://skins/{mode}/"):
                 rep.error(i_where, f"art must be a res://skins/{mode}/ path")

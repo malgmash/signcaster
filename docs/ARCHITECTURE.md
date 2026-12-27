@@ -216,6 +216,22 @@ coins  = coins_per_success + (fast_bonus if grade == "fast" else 0)
 
 All constants come from `content/config/*.json`.
 
+### Rewards and purchases
+
+ChallengeManager pays each successful slot once, then pays the perfect-level bonus once when
+that attempt of the level completes. Failed retries pay nothing; a later success can still
+qualify for perfect status under the final-attempt rule. Grading itself never changes the wallet.
+A deliberate replay starts another level attempt and may earn coins again.
+
+Economy owns the shared wallet, reached levels and best results. Store owns inventory and
+equipment, validates catalog unlocks and uses Economy for the payment. A purchase updates
+ownership before emitting the wallet event, preventing a reentrant purchase from charging twice.
+Buying does not automatically equip. Free items are initially owned and equipped. Skins obtain
+read-only snapshots through Game and listen to coins_changed, stars_changed, item_purchased,
+purchase_failed and item_equipped. No cosmetic changes gameplay settings.
+
+Both modules expose to_dict/from_dict for M10; closing M8 currently clears their in-memory state.
+
 ### Input checking
 
 - Read it: each typed letter is compared with the next expected letter. Wrong letters emit `letter_rejected` and are not added. Backspace removes the last accepted letter only in Read it.

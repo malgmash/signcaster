@@ -71,7 +71,7 @@ Text descriptions of how to make a sign are not allowed in content files. Sign m
       "name": "Night stadium",
       "slot": "stadium",
       "price": 1200,
-      "unlock": { "type": "level", "level_id": "qb.drive_5" },
+      "unlock": { "type": "stars", "stars": 30 },
       "art": "res://skins/qb/store/stadium_night.png"
     }
   ]
@@ -85,6 +85,10 @@ Text descriptions of how to make a sign are not allowed in content files. Sign m
 | `price` | Whole coins, 0 or more. Price 0 means a starting item that every player owns. Each slot needs one. |
 | `unlock` | `null`, `{ "type": "level", "level_id": ... }` or `{ "type": "stars", "stars": N }`. |
 | `art` | A `res://` path inside the skin folder. Missing art is allowed during development (validator warns). |
+
+Starting items have price 0 and no unlock requirement. Star unlocks use the sum of best stars
+for distinct levels in the catalog's mode. Level unlocks mean entering the configured level
+or a later one in the same mode. The Night stadium uses 30 QB stars.
 
 Items never carry gameplay stats. The validator rejects keys like `speed`, `time_bonus` or `multiplier`.
 
@@ -229,3 +233,18 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
 - `equipped` keys are `<mode>.<slot>`.
 - Write with a temp file and rename, so a crash never corrupts the save.
 - Unknown keys are kept when loading and saving (forward compatibility).
+
+## M8 in-memory state
+
+`Economy.to_dict()` / `from_dict()` handle `wallet` and `levels`; `Store.to_dict()` /
+`from_dict()` handle `owned_items` and `equipped`. M10 will combine these with word progress
+and settings and write them to disk. M8 writes no save files.
+
+- A reached but unfinished level has `best_stars: 0` and `best_points: 0`.
+- The wallet is shared; best-star unlock totals and equipment are per mode.
+- Replaying a completed level can earn coins again, but never adds its stars twice.
+- Invalid or negative amounts become 0 on load. Whole JSON numbers are accepted; booleans,
+  fractional values and numbers above the exact JSON integer limit are rejected.
+- Loading restores free defaults and validates equipped item ownership and matching slots.
+  Future item ids and extra wallet/level fields round-trip without being activated or counted.
+- Loading emits no purchase, reward or equipment events. Skins query the current snapshot when opened.

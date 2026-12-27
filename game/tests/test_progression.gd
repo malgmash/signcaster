@@ -9,6 +9,8 @@ var _tracker: Node
 
 
 func before_each() -> void:
+	Economy.from_dict({})
+	Store.from_dict({})
 	Clock.set_fake_time(100.0)
 	WordBank.reset_progress()
 	WordBank.set_seed(53)
@@ -55,12 +57,36 @@ func test_fresh_sessions_limit_intro_words_and_reuse_learning_next_level() -> vo
 		_cm.skip_study()
 		_finish_word()
 		_cm.next_challenge()
-	assert_signal_emitted_with_parameters(EventBus, "level_completed", ["qb.group_1.1", 3, 0, true])
+	assert_signal_emitted_with_parameters(
+		EventBus, "level_completed", ["qb.group_1.1", 3, 70, true]
+	)
 	_cm.start_level("qb.group_1.2")
 	assert_eq(_cm.get_challenge()["level_size"], 4)
 	WordBank.reset_progress()
 	_start("wizard.group_1.1")
 	assert_eq(_cm.get_challenge()["level_size"], 2)
+
+
+func test_rewards_pay_once_per_result_and_session_changes_keep_the_wallet() -> void:
+	_start("qb.group_1.1")
+	_cm.give_up()
+	assert_eq(Economy.get_balance(), 0)
+	_cm.retry()
+	for _i: int in range(3):
+		_cm.skip_study()
+		_finish_word()
+		assert_eq(get_signal_parameters(EventBus, "challenge_succeeded")[1]["coins"], 15)
+		_finish_word()
+		_cm.next_challenge()
+	assert_eq(Economy.get_balance(), 70)
+	_cm.next_challenge()
+	_cm.retry()
+	assert_eq(Economy.get_balance(), 70)
+	assert_eq(Economy.get_total_stars("qb"), 3)
+	_cm.end_session("quit")
+	_cm.start_session("wizard")
+	assert_eq(Game.get_coin_balance(), 70)
+	assert_eq(Game.get_store_state("wizard")["balance"], 70)
 
 
 func test_adjustment_affects_next_attempt_and_resets_at_group_boundary() -> void:
@@ -96,7 +122,9 @@ func test_retry_replaces_the_slot_grade_instead_of_adding_star_results() -> void
 		_cm.skip_study()
 		_finish_word()
 		_cm.next_challenge()
-	assert_signal_emitted_with_parameters(EventBus, "level_completed", ["qb.group_1.1", 3, 0, true])
+	assert_signal_emitted_with_parameters(
+		EventBus, "level_completed", ["qb.group_1.1", 3, 85, true]
+	)
 	assert_signal_emit_count(EventBus, "level_completed", 1)
 	_cm.next_challenge()
 	assert_signal_emit_count(EventBus, "level_completed", 1)
@@ -112,7 +140,7 @@ func test_declined_failures_lower_stars_against_actual_level_size() -> void:
 		_finish_word()
 		_cm.next_challenge()
 	assert_signal_emitted_with_parameters(
-		EventBus, "level_completed", ["qb.group_1.1", 2, 0, false]
+		EventBus, "level_completed", ["qb.group_1.1", 2, 45, false]
 	)
 
 

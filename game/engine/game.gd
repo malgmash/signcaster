@@ -76,6 +76,16 @@ func get_tracker_status() -> String:
 	return TrackerClient.get_status()
 
 
+## The shared wallet balance for a HUD or coin counter.
+func get_coin_balance() -> int:
+	return Economy.get_balance()
+
+
+## Catalog, ownership, equipment, wallet and unlock state for a mode's store.
+func get_store_state(mode: String) -> Dictionary:
+	return Store.get_state(mode)
+
+
 ## Buys a store item.
 func buy_item(item_id: String) -> void:
 	Store.buy(item_id)
