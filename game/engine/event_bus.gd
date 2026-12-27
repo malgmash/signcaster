@@ -22,6 +22,8 @@ signal session_ended(reason: String)
 
 ## The engine picked the next word and direction. See EVENTS.md for the dictionary keys.
 signal challenge_created(challenge: Dictionary)
+## The current challenge switched to Read it, preserving its timer and accepted letters.
+signal challenge_direction_changed(challenge_id: String, direction: String)
 ## The study phase began. [param seconds] is 0 for untimed study.
 signal study_started(challenge_id: String, seconds: float)
 ## The study phase ended.

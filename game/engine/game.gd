@@ -6,9 +6,18 @@ extends Node
 ## Most methods forward to the engine autoload that owns the rule.
 
 
+func _exit_tree() -> void:
+	ChallengeManager.end_session("exit")
+
+
 ## Starts a session in [param mode] ("qb" or "wizard").
 func start_session(mode: String) -> void:
 	ChallengeManager.start_session(mode)
+
+
+## Ends the session and idles the tracker; reason is "quit" or "exit".
+func end_session(reason: String) -> void:
+	ChallengeManager.end_session(reason)
 
 
 ## Begins the level [param level_id].

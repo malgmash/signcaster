@@ -111,6 +111,18 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = " "
 
+[node name="DirectionLabel" type="Label" parent="Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Direction: -"
+
+[node name="FallbackBanner" type="Label" parent="Margin/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.5, 1)
+text = "Tracker unavailable. Continue with Read it."
+
 [node name="Cards" type="HBoxContainer" parent="Margin/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
@@ -161,4 +173,4 @@ text = "Tracker: disconnected (last: none)"
 [node name="Help" type="Label" parent="Margin/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
-text = "Type the word with A to Z. Backspace deletes the last correct letter. In Read it the word hides when the timer starts, so read the cards. F9 goes back to the main menu."
+text = "Read it: type A to Z; Backspace deletes. Sign it: sign the displayed word. The tracker supplies accepted letters. F9 returns to the menu."

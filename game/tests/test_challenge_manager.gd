@@ -7,6 +7,7 @@ extends GutTest
 ## calls _wait(). Level 1 of each mode uses tier t1 from content/config/difficulty.json.
 
 const ChallengeManagerScript = preload("res://engine/challenge_manager.gd")
+const FakeTracker = preload("res://tests/helpers/fake_tracker.gd")
 const QB_LEVEL: String = "qb.group_1.1"
 const WIZARD_LEVEL: String = "wizard.group_1.1"
 const START_TIME: float = 100.0
@@ -31,7 +32,7 @@ var _cm: Node
 func before_each() -> void:
 	Clock.set_fake_time(START_TIME)
 	WordBank.set_seed(WORD_SEED)
-	_cm = autofree(ChallengeManagerScript.new())
+	_cm = autofree(ChallengeManagerScript.new(autofree(FakeTracker.new())))
 	watch_signals(EventBus)
 
 
