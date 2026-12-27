@@ -4,13 +4,17 @@ extends GutTest
 
 const ChallengeManagerScript = preload("res://engine/challenge_manager.gd")
 const FakeTracker = preload("res://tests/helpers/fake_tracker.gd")
-const LEVEL: String = "qb.group_1.1"
+const LEVEL: String = "qb.group_2.3"
 
 var _cm: Node
 var _tracker: Node
 
 
 func before_each() -> void:
+	WordBank.reset_progress()
+	for pack: Dictionary in Config.get_word_packs():
+		for entry: Dictionary in pack["words"]:
+			WordBank.introduce(entry["id"])
 	Clock.set_fake_time(100.0)
 	WordBank.set_seed(7)
 	_tracker = autofree(FakeTracker.new())
@@ -26,9 +30,8 @@ func _sign_study() -> void:
 	_tracker.status = "connected"
 	_cm.start_session("qb")
 	_cm.start_level(LEVEL)
-	_cm.skip_study()
-	_cm.give_up()
-	_cm.next_challenge()
+	# Isolate tracker timing checks from tier balancing.
+	_cm.get_challenge()["live_seconds"] = 12.0
 	clear_signal_watcher()
 	watch_signals(EventBus)
 
@@ -61,11 +64,11 @@ func _wait(seconds: float) -> void:
 	_cm.tick()
 
 
-func test_connected_session_alternates_and_retry_keeps_the_slot() -> void:
+func test_sign_tier_stays_signing_and_retry_keeps_the_slot() -> void:
 	_tracker.status = "connected"
 	_cm.start_session("qb")
 	_cm.start_level(LEVEL)
-	for direction: String in ["read_it", "sign_it", "read_it", "sign_it"]:
+	for direction: String in ["sign_it", "sign_it", "sign_it", "sign_it"]:
 		assert_eq(_cm.get_challenge()["direction"], direction)
 		_cm.skip_study()
 		_cm.give_up()
@@ -117,7 +120,7 @@ func test_study_ignores_signs_and_live_sends_expect() -> void:
 func test_signs_are_ignored_in_read_it() -> void:
 	_tracker.status = "connected"
 	_cm.start_session("qb")
-	_cm.start_level(LEVEL)
+	_cm.start_level("qb.group_1.1")
 	_cm.skip_study()
 	assert_eq(_tracker.sent.back(), {"type": "idle"})
 	_sign(_word())
@@ -251,10 +254,6 @@ func test_reconnect_enables_future_slots_without_changing_the_current_one() -> v
 	assert_signal_not_emitted(EventBus, "letter_accepted")
 	_type(_word())
 	_cm.next_challenge()
-	assert_eq(_cm.get_challenge()["direction"], "read_it")
-	_cm.skip_study()
-	_cm.give_up()
-	_cm.next_challenge()
 	assert_eq(_cm.get_challenge()["direction"], "sign_it")
 
 
@@ -304,7 +303,7 @@ func test_end_session_stops_input_timer_and_tracker_without_grading() -> void:
 	_cm.end_session("exit")
 	assert_signal_emit_count(EventBus, "session_ended", 1)
 	_cm.start_session("qb")
-	_cm.start_level(LEVEL)
+	_cm.start_level("qb.group_1.1")
 	assert_eq(_cm.get_challenge()["direction"], "read_it")
 
 

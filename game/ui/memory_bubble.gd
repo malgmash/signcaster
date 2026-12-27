@@ -6,14 +6,7 @@ extends PanelContainer
 
 const SignCardScene: PackedScene = preload("res://ui/sign_card.tscn")
 const STYLE_FADE: String = "fade"
-const STYLE_FLASH: String = "flash"
-const FLASH_HIDE_SECONDS: float = 0.15
 
-## How long "fade" takes to disappear.
-## TODO(M7): this is a difficulty number; it should come from the engine with the challenge.
-@export var fade_seconds: float = 2.5
-## How long "flash" stays up before it hides.
-@export var flash_seconds: float = 0.8
 ## Size of each sign card inside the bubble.
 @export var card_size: Vector2 = Vector2(56, 70)
 
@@ -53,17 +46,16 @@ func replace_with_signs(word: String) -> void:
 	_signs.visible = true
 
 
-## Switches to [param style]: "stay", "fade" or "flash".
-func set_style(style: String) -> void:
+## Animates a configured style; the engine sends "hidden" at its authoritative deadline.
+func set_style(style: String, seconds: float = 0.0) -> void:
+	if style == "hidden":
+		hide_bubble()
+		return
 	_stop_tween()
 	modulate.a = 1.0
-	if style == STYLE_FADE:
+	if style == STYLE_FADE and seconds > 0.0:
 		_tween = create_tween()
-		_tween.tween_property(self, "modulate:a", 0.0, fade_seconds)
-	elif style == STYLE_FLASH:
-		_tween = create_tween()
-		_tween.tween_interval(flash_seconds)
-		_tween.tween_property(self, "modulate:a", 0.0, FLASH_HIDE_SECONDS)
+		_tween.tween_property(self, "modulate:a", 0.0, seconds)
 
 
 ## Hides the bubble right away.

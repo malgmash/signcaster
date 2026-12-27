@@ -7,14 +7,15 @@ extends Control
 const MENU_SCENE: String = "res://skins/menu/main_menu.tscn"
 const DEBUG_SCENE: String = "res://skins/debug/debug_main.tscn"
 const MODE: String = "qb"
-## TODO(M7): ask the engine for level ids (Game.get_level_ids) instead of building them here.
-const LEVEL_ID_FORMAT: String = "qb.group_1.%d"
-const DRIVES_IN_SEASON: int = 4
 const SIGN_IT: String = "sign_it"
 ## How long a touchdown or gain stays up before the next huddle starts by itself.
 const AUTO_NEXT_SECONDS: float = 2.0
 
 var _drive: int = 1
+var _level_ids: PackedStringArray = []
+var _group_number: int = 1
+var _drive_in_group: int = 1
+var _is_boss: bool = false
 var _drive_points: int = 0
 var _challenge: Dictionary = {}
 var _auto_next_pending: bool = false
@@ -46,6 +47,7 @@ func _ready() -> void:
 		EventBus.live_started: _on_live_started,
 		EventBus.timer_ticked: _on_timer_ticked,
 		EventBus.bubble_style_changed: _on_bubble_style_changed,
+		EventBus.word_changed: _on_word_changed,
 		EventBus.letter_accepted: _on_letter_accepted,
 		EventBus.letter_rejected: _on_letter_rejected,
 		EventBus.letter_removed: _on_letter_removed,
@@ -61,6 +63,7 @@ func _ready() -> void:
 		engine_signal.connect(_engine_signals[engine_signal])
 	_on_tracker_status_changed(Game.get_tracker_status())
 	Game.start_session(MODE)
+	_level_ids = Game.get_level_ids(MODE)
 	_start_drive(1)
 
 
@@ -142,11 +145,11 @@ func _on_continue_key() -> void:
 func _start_drive(drive: int) -> void:
 	_drive = drive
 	_drive_done = false
-	Game.start_level(LEVEL_ID_FORMAT % drive)
+	Game.start_level(_level_ids[drive - 1])
 
 
 func _on_next_drive_pressed() -> void:
-	if _drive < DRIVES_IN_SEASON:
+	if _drive < _level_ids.size():
 		_start_drive(_drive + 1)
 	else:
 		_go_to(MENU_SCENE)
@@ -173,7 +176,11 @@ func _on_auto_next_timeout(token: int) -> void:
 # Engine signals
 
 
-func _on_level_started(_level_id: String, _level_index: int, _is_boss: bool) -> void:
+func _on_level_started(level_id: String, level_index: int, is_boss: bool) -> void:
+	_drive = level_index + 1
+	_group_number = level_id.get_slice(".", 1).trim_prefix("group_").to_int()
+	_drive_in_group = level_id.get_slice(".", 2).to_int()
+	_is_boss = is_boss
 	_drive_points = 0
 	_hud.set_points(0)
 
@@ -183,7 +190,12 @@ func _on_challenge_created(challenge: Dictionary) -> void:
 	if challenge["direction"] == SIGN_IT:
 		%FallbackBanner.hide()
 	_refresh_direction()
-	_hud.set_play(_drive, int(challenge["index_in_level"]) + 1, int(challenge["level_size"]))
+	_hud.set_play(
+		_group_number,
+		_drive_in_group,
+		int(challenge["index_in_level"]) + 1,
+		int(challenge["level_size"])
+	)
 
 
 func _on_study_started(_challenge_id: String, seconds: float) -> void:
@@ -196,7 +208,9 @@ func _on_study_started(_challenge_id: String, seconds: float) -> void:
 	_slots.visible = false
 	_pocket.visible = false
 	_field.reset_formation()
-	_huddle.show_huddle(_challenge["word"], seconds)
+	_huddle.show_huddle(
+		_challenge["word"], seconds, _is_boss and int(_challenge["index_in_level"]) == 0
+	)
 
 
 func _on_live_started(_challenge_id: String, _seconds: float, bubble_style: String) -> void:
@@ -207,7 +221,7 @@ func _on_live_started(_challenge_id: String, _seconds: float, bubble_style: Stri
 		_bubble.show_word(word)
 	else:
 		_bubble.show_signs(word)
-	_bubble.set_style(bubble_style)
+	_bubble.set_style(bubble_style, _challenge["bubble_seconds"])
 	_slots.setup(word.length())
 	_slots.visible = true
 	_pocket.set_ratio(1.0)
@@ -220,7 +234,21 @@ func _on_timer_ticked(_challenge_id: String, remaining_ratio: float) -> void:
 
 
 func _on_bubble_style_changed(_challenge_id: String, bubble_style: String) -> void:
-	_bubble.set_style(bubble_style)
+	_bubble.set_style(bubble_style, _challenge["bubble_seconds"])
+	if bubble_style == "hidden":
+		_field.hide_audible()
+
+
+func _on_word_changed(_challenge_id: String, new_word: String) -> void:
+	_challenge["word"] = new_word
+	_accepted = ""
+	_refresh_accepted()
+	_slots.setup(new_word.length())
+	if _challenge["direction"] == SIGN_IT:
+		_bubble.show_word(new_word)
+	else:
+		_bubble.show_signs(new_word)
+	_field.audible(new_word)
 
 
 func _on_letter_accepted(_challenge_id: String, letter: String, index: int) -> void:
@@ -243,6 +271,7 @@ func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
 	_live = false
 	var fast: bool = result["grade"] == "fast"
 	_bubble.hide_bubble()
+	_field.hide_audible()
 	_pocket.visible = false
 	_field.throw(fast)
 	_drive_points += int(result["points"])
@@ -259,6 +288,7 @@ func _on_challenge_failed(
 ) -> void:
 	_live = false
 	_bubble.hide_bubble()
+	_field.hide_audible()
 	_pocket.visible = false
 	_field.sack()
 	_outcome.show_fail(reason, letters_correct, letters_total)
@@ -268,11 +298,11 @@ func _on_retry_offered(_challenge_id: String) -> void:
 	_outcome.offer_retry()
 
 
-func _on_level_completed(_level_id: String, _stars: int, _coins: int, _perfect: bool) -> void:
+func _on_level_completed(_level_id: String, stars: int, _coins: int, _perfect: bool) -> void:
 	_auto_next_pending = false
 	_drive_done = true
 	_slots.visible = false
-	_outcome.show_drive_done(_drive_points, _drive < DRIVES_IN_SEASON)
+	_outcome.show_drive_done(_drive_points, _drive < _level_ids.size(), stars)
 
 
 func _on_paused_changed(paused: bool) -> void:
@@ -280,6 +310,7 @@ func _on_paused_changed(paused: bool) -> void:
 	_pause_overlay.visible = paused
 	_huddle.set_paused(paused)
 	_bubble.set_paused(paused)
+	_field.set_paused(paused)
 
 
 func _on_challenge_direction_changed(challenge_id: String, direction: String) -> void:

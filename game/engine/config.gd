@@ -7,6 +7,7 @@ extends Node
 
 const CONTENT_DIR: String = "res://content"
 const SUPPORTED_VERSION: int = 1
+const DIFFICULTY_VERSION: int = 2
 const MODES: PackedStringArray = ["qb", "wizard"]
 
 var _difficulty: Dictionary = {}
@@ -25,7 +26,9 @@ func _ready() -> void:
 ## Loads every content file under [param content_dir]. Returns true if nothing went wrong.
 func load_from(content_dir: String) -> bool:
 	_load_errors.clear()
-	_difficulty = _load_json(content_dir.path_join("config/difficulty.json"))
+	_difficulty = _load_json(content_dir.path_join("config/difficulty.json"), DIFFICULTY_VERSION)
+	if not _difficulty.is_empty() and int(_difficulty["version"]) == 1:
+		_migrate_difficulty()
 	_scoring = _load_json(content_dir.path_join("config/scoring.json"))
 	_economy = _load_json(content_dir.path_join("config/economy.json"))
 	_tracker = _load_json(content_dir.path_join("config/tracker.json"))
@@ -89,7 +92,7 @@ func _load_word_packs(folder: String) -> Array[Dictionary]:
 	return packs
 
 
-func _load_json(path: String) -> Dictionary:
+func _load_json(path: String, supported: int = SUPPORTED_VERSION) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		_report("%s is missing" % path)
 		return {}
@@ -103,10 +106,25 @@ func _load_json(path: String) -> Dictionary:
 		return {}
 	var data: Dictionary = json.data
 	var version: Variant = data.get("version")
-	if not (version is float or version is int) or int(version) != SUPPORTED_VERSION:
-		_report("%s has version %s, expected %d" % [path, str(version), SUPPORTED_VERSION])
+	if (
+		not (version is float or version is int)
+		or version != int(version)
+		or version < 1
+		or version > supported
+	):
+		_report("%s has version %s, expected 1 to %d" % [path, str(version), supported])
 		return {}
 	return data
+
+
+func _migrate_difficulty() -> void:
+	# Version 1 used these timings in the bubble widget. Preserve that behavior on load.
+	_difficulty["version"] = DIFFICULTY_VERSION
+	_difficulty["presentation"] = {
+		"fade_seconds": 2.5, "flash_seconds": 0.8, "audible_at_ratio": 0.5
+	}
+	for settings: Dictionary in _difficulty.get("modes", {}).values():
+		settings["keep_bubble"] = false
 
 
 func _report(message: String) -> void:

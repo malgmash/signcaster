@@ -92,11 +92,11 @@ Items never carry gameplay stats. The validator rejects keys like `speed`, `time
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "challenges_per_level": 4,
   "modes": {
-    "qb": { "study_seconds": 6, "timer_scale": 1.0, "default_bubble": "fade", "max_new_words_per_level": 3 },
-    "wizard": { "study_seconds": 0, "timer_scale": 1.6, "default_bubble": "stay", "max_new_words_per_level": 2 }
+    "qb": { "study_seconds": 6, "timer_scale": 1.0, "default_bubble": "fade", "max_new_words_per_level": 3, "keep_bubble": false },
+    "wizard": { "study_seconds": 0, "timer_scale": 1.6, "default_bubble": "stay", "max_new_words_per_level": 2, "keep_bubble": true }
   },
   "tiers": [
     { "id": "t1", "live_seconds": 12, "word_length": [3, 3], "bubble_style": "stay", "directions": ["read_it"], "twist": null, "is_boss": false }
@@ -109,15 +109,20 @@ Items never carry gameplay stats. The validator rejects keys like `speed`, `time
     "fails_to_ease": 2, "ease_factor": 1.15, "max_ease": 1.3,
     "fasts_to_harden": 3, "harden_factor": 0.92, "max_harden": 0.8
   },
+  "presentation": { "fade_seconds": 2.5, "flash_seconds": 0.8, "audible_at_ratio": 0.5 },
   "review": { "boxes": 5, "review_share": 0.3, "due_every_sessions": [1, 2, 4, 8, 16] }
 }
 ```
 
 - Level ids are built as `<mode>.<group id>.<index>`, for example `qb.group_1.4`. Skins rename levels and groups for display (QB: drive and season, Wizard: path and world).
-- `bubble_style` in a tier overrides the mode default. `null` means use the mode default.
+- `bubble_style` in a tier overrides the mode default. `null` means use the mode default. `keep_bubble: true` always uses the mode default (Wizard uses `stay`).
 - `directions` lists what the tier may pick from. The engine converts `sign_it` to `read_it` when the tracker is unavailable.
 - `timer_scale` multiplies `live_seconds` for the whole mode (kids get more time).
 - A tier may set `challenges` to override `challenges_per_level` (used for boss levels).
+
+- Version 2 adds `keep_bubble` and `presentation`. Config migrates version 1 in memory using its former widget timings (2.5 s fade, 0.8 s flash), an audible ratio of 0.5 and `keep_bubble: false`. Other content files remain version 1.
+- `audible_at_ratio` is the elapsed fraction of the live timer, strictly between 0 and 1. Bubble durations are positive seconds.
+- All counts and review intervals are whole numbers. A cap can shorten a level if there are too few familiar eligible words.
 
 ## Scoring config (`config/scoring.json`)
 
@@ -128,7 +133,7 @@ Items never carry gameplay stats. The validator rejects keys like `speed`, `time
   "base_points": 100,
   "combo_step": 0.1,
   "combo_cap": 2.0,
-  "stars": { "two_star_success_rate": 0.8, "three_star_fast_rate": 0.5 }
+  "stars": { "two_star_success_rate": 0.75, "three_star_fast_rate": 0.5 }
 }
 ```
 
