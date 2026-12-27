@@ -5,6 +5,7 @@ extends Node2D
 ## Rush progress goes from 0.0 (snap) to 1.0 (time is up, the defense reaches the QB).
 
 const PlayerToken = preload("res://skins/qb/scripts/player_token.gd")
+const Appearance = preload("res://skins/qb/scripts/qb_appearance.gd")
 const QbPalette = preload("res://skins/qb/scripts/qb_palette.gd")
 
 const FIELD_SIZE: Vector2 = Vector2(1280, 720)
@@ -16,9 +17,6 @@ const SCRIMMAGE_Y: float = 362.0
 const SCRIMMAGE_WIDTH: float = 4.0
 const STRIPE_HEIGHT: float = 60.0
 
-const TURF_COLOR: Color = Color(0.16, 0.42, 0.2)
-const TURF_STRIPE_COLOR: Color = Color(0.18, 0.46, 0.22)
-const END_ZONE_COLOR: Color = Color(0.1, 0.32, 0.16)
 const LINE_COLOR: Color = Color(1, 1, 1, 0.55)
 const SCRIMMAGE_COLOR: Color = Color(0.35, 0.6, 1.0, 0.8)
 
@@ -52,6 +50,10 @@ const SHORT_TARGET: Vector2 = Vector2(760, 300)
 const DEEP_SECONDS: float = 0.9
 const SHORT_SECONDS: float = 0.55
 const BALL_PEAK_SCALE: float = 2.2
+const CELEBRATION_STEP_SECONDS: float = 0.15
+const DANCE_ANGLES: Array[float] = [-0.25, 0.25, -0.25, 0.0]
+const SPIKE_BOTTOM_OFFSET: float = 40.0
+const SPIKE_BOUNCE_OFFSET: float = 12.0
 
 const SACK_SECONDS: float = 0.25
 const QB_FALL_DEGREES: float = 80.0
@@ -83,6 +85,8 @@ var _tweens: Array[Tween] = []
 var _point: Line2D
 var _shout: Label
 var _audible_shown: bool = false
+var _equipped: Dictionary = {}
+var _ball_glow: Polygon2D
 
 
 func _ready() -> void:
@@ -103,21 +107,28 @@ func _ready() -> void:
 	add_child(_shout)
 	_ball = _make_ball()
 	add_child(_ball)
+	_ball_glow = _make_ball()
+	_ball_glow.color = Color(0.5, 1.0, 0.7, 0.25)
+	_ball_glow.scale = Vector2.ONE * 1.8
+	_ball_glow.z_index = -1
+	_ball_glow.hide()
+	_ball.add_child(_ball_glow)
 	_confetti = _make_confetti()
 	add_child(_confetti)
 	reset_formation()
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, FIELD_SIZE), TURF_COLOR)
+	var turf: Color = Appearance.stadium_color(str(_equipped.get("stadium", "")))
+	draw_rect(Rect2(Vector2.ZERO, FIELD_SIZE), turf)
 	var y: float = END_ZONE_BOTTOM
 	var striped: bool = false
 	while y < FIELD_SIZE.y:
 		if striped:
-			draw_rect(Rect2(0, y, FIELD_SIZE.x, STRIPE_HEIGHT), TURF_STRIPE_COLOR)
+			draw_rect(Rect2(0, y, FIELD_SIZE.x, STRIPE_HEIGHT), turf.lightened(0.05))
 		striped = not striped
 		y += STRIPE_HEIGHT
-	draw_rect(Rect2(0, 0, FIELD_SIZE.x, END_ZONE_BOTTOM), END_ZONE_COLOR)
+	draw_rect(Rect2(0, 0, FIELD_SIZE.x, END_ZONE_BOTTOM), turf.darkened(0.25))
 	var line_y: float = YARD_LINE_TOP
 	while line_y < FIELD_SIZE.y:
 		draw_line(Vector2(0, line_y), Vector2(FIELD_SIZE.x, line_y), LINE_COLOR, YARD_LINE_WIDTH)
@@ -130,6 +141,15 @@ func _draw() -> void:
 	)
 
 
+## Changes only colors, equipment shapes and the touchdown celebration.
+func set_equipment(equipped: Dictionary) -> void:
+	_equipped = equipped.duplicate()
+	_qb.apply_equipment(_equipped)
+	_ball.color = Appearance.football_color(str(_equipped.get("football", "")))
+	_ball_glow.visible = _equipped.get("football") == "qb.football.glow"
+	queue_redraw()
+
+
 ## Everyone back to the line, the QB standing with the ball.
 func reset_formation() -> void:
 	_stop_tweens()
@@ -137,8 +157,10 @@ func reset_formation() -> void:
 	position = Vector2.ZERO
 	_qb.position = QB_SPOT
 	_qb.rotation = 0.0
+	_qb.scale = Vector2.ONE
 	_ball.position = QB_SPOT + BALL_HAND_OFFSET
 	_ball.scale = Vector2.ONE
+	_ball.rotation = 0.0
 	_ball.visible = true
 	set_rush(0.0)
 
@@ -192,7 +214,7 @@ func throw(deep: bool) -> void:
 	arc.tween_property(_ball, "scale", Vector2.ONE * BALL_PEAK_SCALE, seconds / 2.0)
 	arc.tween_property(_ball, "scale", Vector2.ONE, seconds / 2.0)
 	if deep:
-		flight.tween_callback(_burst_confetti.bind(target))
+		flight.tween_callback(_celebrate.bind(target))
 
 
 ## The sack: the defense closes in, the QB goes down, the field shakes.
@@ -247,6 +269,18 @@ func _make_confetti() -> CPUParticles2D:
 	confetti.hue_variation_min = -CONFETTI_HUE_SPREAD
 	confetti.hue_variation_max = CONFETTI_HUE_SPREAD
 	return confetti
+
+
+func _celebrate(at: Vector2) -> void:
+	_burst_confetti(at)
+	var motion: Tween = _new_tween()
+	if _equipped.get("celebration") == "qb.celebration.victory_dance":
+		for angle: float in DANCE_ANGLES:
+			motion.tween_property(_qb, "rotation", angle, CELEBRATION_STEP_SECONDS)
+	else:
+		_ball.position = QB_SPOT + BALL_HAND_OFFSET
+		for offset: float in [SPIKE_BOTTOM_OFFSET, SPIKE_BOUNCE_OFFSET, SPIKE_BOTTOM_OFFSET]:
+			motion.tween_property(_ball, "position:y", QB_SPOT.y + offset, CELEBRATION_STEP_SECONDS)
 
 
 func _burst_confetti(at: Vector2) -> void:

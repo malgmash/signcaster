@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://skins/qb/qb_main.gd" id="1_main"]
 [ext_resource type="Script" path="res://skins/qb/scripts/qb_field.gd" id="2_field"]
@@ -8,6 +8,9 @@
 [ext_resource type="Script" path="res://skins/qb/scripts/hud.gd" id="6_hud"]
 [ext_resource type="PackedScene" path="res://skins/qb/scenes/huddle_view.tscn" id="7_huddle"]
 [ext_resource type="PackedScene" path="res://skins/qb/scenes/outcome_view.tscn" id="8_outcome"]
+
+[ext_resource type="PackedScene" path="res://ui/coin_counter.tscn" id="9_coins"]
+[ext_resource type="PackedScene" path="res://skins/qb/store/locker_room.tscn" id="10_store"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
 content_margin_left = 20.0
@@ -73,6 +76,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("6_hud")
+theme_override_constants/separation = 24
 
 [node name="DriveLabel" type="Label" parent="HudPanel/Hud"]
 layout_mode = 2
@@ -84,6 +88,10 @@ text = "Drive 1    Play 1 of 4"
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Points 0"
+
+[node name="CoinCounter" parent="HudPanel/Hud" instance=ExtResource("9_coins")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="HuddleView" parent="." instance=ExtResource("7_huddle")]
 unique_name_in_owner = true
@@ -200,3 +208,7 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 24
 text = "Main menu"
+
+[node name="LockerRoom" parent="." instance=ExtResource("10_store")]
+unique_name_in_owner = true
+layout_mode = 1

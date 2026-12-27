@@ -95,6 +95,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var viewport: Viewport = get_viewport()
 	# unicode is the character the keyboard layout produced, so non-QWERTY keyboards work too.
 	var typed: String = char(key.unicode).to_upper() if key.unicode > 0 else ""
+	if key.keycode == KEY_F8:
+		%StorePanel.visible = not %StorePanel.visible
+		viewport.set_input_as_handled()
+		return
 	if key.keycode == KEY_F9:
 		Game.end_session("quit")
 		get_tree().change_scene_to_file(MENU_SCENE)
@@ -123,6 +127,7 @@ func _on_start_pressed() -> void:
 func _on_mode_selected(_index: int) -> void:
 	var mode: String = _mode_picker.get_item_text(_mode_picker.selected)
 	_level_picker.max_value = Game.get_level_ids(mode).size()
+	%StoreDebug.set_mode(mode)
 
 
 # Engine signals
@@ -142,9 +147,7 @@ func _on_level_started(level_id: String, level_index: int, is_boss: bool) -> voi
 
 func _on_level_completed(level_id: String, stars: int, coins: int, _perfect: bool) -> void:
 	_set_state("level done")
-	_result_label.text = (
-		"Level %s done. Stars %d, coins %d (coins come in M8)." % [level_id, stars, coins]
-	)
+	_result_label.text = ("Level %s done. Stars %d, coins %d." % [level_id, stars, coins])
 
 
 func _on_challenge_created(challenge: Dictionary) -> void:

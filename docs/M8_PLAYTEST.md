@@ -1,0 +1,81 @@
+# M8 coins and QB locker room playtest
+
+Open `game/project.godot` in Godot and run the project. Choose QB. A webcam is not needed:
+without the tracker, challenges use Read it. M5 tracker work stays with its owner.
+
+## Earn coins quickly
+
+Complete the first four drives with fast correct answers. Study the word, press Space to snap,
+then type the word before half the live time has elapsed. Press Space again to skip the
+celebration, or let it advance. The first fresh drive contains three words; later drives have
+four, and the fourth is a six-play boss.
+
+With the current JSON settings, those drives pay 70, 85, 85 and 115 coins, totaling 355.
+That covers the 300-coin retro jersey. Success pays 10, fast adds 5, and a perfect drive adds 25.
+The results count includes the bonus; opening the store does not pay again. A slow success
+still earns coins. Replay drive starts a new attempt that can earn more coins, while stars
+keep only each drive's best result. No debug cheat or release-build exception was added.
+
+## Try the locker room
+
+1. On drive results, choose **Store** or press S. Check the wallet agrees with the HUD.
+2. Select the retro jersey card to preview it. The field and inventory should stay unchanged.
+3. Choose **Buy**, then **Equip item**. Buying alone should not equip it. Expect 55 coins left
+   after the four fast drives above. The card should now say **Equipped**.
+4. Choose **Back to results**, then **Next drive**. The QB wears orange in both the huddle
+   and live field. Teammates keep their home jerseys.
+5. Open Store after another drive. Use the equipment filter. Choose Night stadium and try
+   its locked button: the message should name the 30 QB-star requirement and your current
+   total. Coins should not change. Try an affordable-unlocked item with too few coins and
+   check the message says how many more coins you need.
+6. Use Esc to leave the store. It should return to results without pausing or advancing.
+   Replay drive should restart that drive. Retry after a sack still retries only that play.
+7. Try the other cosmetics when earned: gold helmet, cyan cleats, mint football with a glow,
+   dark night turf, and a rocking victory dance instead of the ball-spike celebration.
+   Previewing and equipping must not change timers, difficulty, score or rush speed.
+
+The store supports pointer selection, Tab focus, Enter/Space for the focused button, and Esc
+to return. The item grid scrolls; selecting a category shows only that slot. The first two
+rows show items for sale before the owned equipment.
+
+## Debug and automated checks
+
+F9 opens the debug skin from QB. F8 toggles the store panel. Choose a mode to inspect that
+catalog, then use Buy or Equip. The panel shows coins, best stars and exact transaction
+events. Switching modes shares the wallet but keeps separate equipment and unlock stars.
+The normal debug level controls let you replay easy levels for more coins.
+
+From the repo root, using the installed Godot executable if `godot` is not on PATH:
+
+```powershell
+godot --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit
+python -m unittest discover -s scripts -p test_validate_content.py
+python scripts/validate_content.py
+python scripts/check_engine_boundaries.py
+gdlint game/engine game/skins game/ui
+gdformat --check game/engine game/skins game/ui
+```
+
+Mounted-scene tests cover earning 355 coins, preview/buy/equip, the next-drive jersey, locked
+and insufficient-funds messages, filtering, store keyboard isolation, replay versus retry,
+all six equipment slots, and unchanged gameplay settings. Core tests cover duplicate buys,
+overspending, unlock boundaries, reward totals and serialization.
+
+## Human acceptance checklist
+
+- [ ] Earn coins, buy the retro jersey, see it on the QB in the next drive.
+- [ ] Try to buy a locked item. The message should be clear and friendly.
+- [ ] Check that store items have no gameplay fields: `python scripts/validate_content.py`.
+- [ ] Try the screens and celebration animations on both laptops.
+
+## Limits of this milestone
+
+- Wallet, stars, inventory and equipment stay in memory across modes, drives and menu trips.
+  Closing the game resets them. Disk saves arrive in M10.
+- Cosmetic art uses temporary shapes for all six free/paid pairs. Catalog PNG paths remain
+  ready for final art; the validator's 24 missing-art warnings are expected. The sibling
+  `../ui-concept/` remains a separate reference, with final design choices made by its owner.
+- Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
+- Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
+- Merge the economy/store core PR before the locker-room PR. Both target `main`; keep the UI
+  draft until the core is merged and the branch includes the updated main history.

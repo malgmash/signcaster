@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://skins/debug/debug_main.gd" id="1_debug"]
+
+[ext_resource type="Script" path="res://skins/debug/store_debug.gd" id="2_store"]
 
 [node name="DebugMain" type="Control"]
 layout_mode = 3
@@ -173,7 +175,7 @@ text = "Tracker: disconnected (last: none)"
 [node name="Help" type="Label" parent="Margin/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
-text = "Read it: type A to Z; Backspace deletes. Sign it: sign the word. F9: menu. F10: progression."
+text = "Read it: type A to Z; Backspace deletes. Sign it: sign the word. F8: store. F9: menu. F10: progression."
 
 [node name="ProgressionPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -191,3 +193,17 @@ layout_mode = 2
 theme_override_font_sizes/normal_font_size = 18
 text = "PROGRESSION (F10)"
 scroll_active = true
+
+[node name="StorePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 900.0
+offset_top = 100.0
+offset_right = 1256.0
+offset_bottom = 280.0
+
+[node name="StoreDebug" type="VBoxContainer" parent="StorePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_store")

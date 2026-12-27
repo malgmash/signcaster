@@ -37,6 +37,11 @@ func _ready() -> void:
 		_ring.add_child(token)
 
 
+## Applies equipment to the QB only; teammates keep their uniform.
+func set_equipment(equipped: Dictionary) -> void:
+	_ring.get_child(0).apply_equipment(equipped)
+
+
 ## Shows the huddle for [param word]. [param seconds] is the study time, 0 for untimed.
 func show_huddle(word: String, seconds: float, boss_intro: bool = false) -> void:
 	$PlayCard/Rows/Header.text = (

@@ -249,6 +249,17 @@ A skin is a scene tree under `skins/<id>/` with a root script that:
 
 The debug skin implements every signal with plain labels. If the debug skin cannot show a feature, the feature is not done.
 
+The QB locker room opens from a completed drive and closes back to the same results. Its
+controller uses only Game and EventBus; item cards, previews and the shared coin counter
+receive data through methods. Previewing changes no inventory. Buying and equipping are
+separate actions. Equipment updates the field and huddle immediately, while the engine
+keeps the same challenge, timer and score. Catalog art falls back to temporary shapes until
+the final cosmetic assets are supplied. The external ui-concept stays separate from the game.
+
+The debug skin's F8 store panel exposes both catalogs, Buy and Equip, the shared wallet,
+per-mode stars and transaction outcomes. It awards no cheat coins. See M8_PLAYTEST.md for
+earning enough coins through normal play and checking the locker room.
+
 ## Tracker internals
 
 ```
