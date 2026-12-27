@@ -28,11 +28,11 @@ Rules:
 | `study_ended` | `challenge_id: String` | Study phase ends |
 | `live_started` | `challenge_id: String, seconds: float, bubble_style: String` | Pressure timer starts and the memory bubble appears |
 | `timer_ticked` | `challenge_id: String, remaining_ratio: float` | Every frame while live (1.0 at start, 0.0 at the end) |
-| `bubble_style_changed` | `challenge_id: String, bubble_style: String` | Bubble fades or flashes during the live phase |
+| `bubble_style_changed` | `challenge_id: String, bubble_style: String` | `"hidden"` at the fade/flash deadline; the configured style when an audible reveals a new target. Pausing freezes the schedule |
 | `letter_accepted` | `challenge_id: String, letter: String, index: int` | A correct next letter is entered (typed or signed) |
 | `letter_rejected` | `challenge_id: String, letter: String, index: int` | A wrong letter is typed (Read it only) |
 | `letter_removed` | `challenge_id: String, index: int` | Backspace removed the accepted letter at `index` (Read it only) |
-| `word_changed` | `challenge_id: String, new_word: String` | An audible twist swaps the word mid-challenge |
+| `word_changed` | `challenge_id: String, new_word: String` | An audible swaps the word, clears accepted letters and restarts bubble visibility, keeping the live clock |
 | `challenge_succeeded` | `challenge_id: String, result: Dictionary` | Last letter accepted before time runs out |
 | `challenge_failed` | `challenge_id: String, reason: String, letters_correct: int, letters_total: int` | Timer ran out (`"timeout"`) or player gave up (`"gave_up"`) |
 | `retry_offered` | `challenge_id: String` | After a fail, the skin may show the retry button |
@@ -55,7 +55,7 @@ Rules:
 | `tracker_status_changed` | `status: String` | `"connected"`, `"no_hand"`, `"disconnected"` (also while the tracker reports a problem such as `no_camera`) |
 | `tracker_message_received` | `message_type: String, detail: String` | Any tracker message arrived. `detail` is set for `status` messages, like `"no_camera: Camera index 0 could not be opened"`. For debug views |
 | `sign_it_unavailable` | `reason: String` | Once per session when Sign it first falls back to Read it (`"disconnected"`). Each later mid-challenge fallback still emits `challenge_direction_changed` |
-| `difficulty_adjusted` | `knob: String, value: float` | Rubber-banding changes a knob (for debug overlay) |
+| `difficulty_adjusted` | `knob: String, value: float` | `knob` is `"timer_factor"`; emitted after an adjustment and on session/group reset |
 | `paused_changed` | `paused: bool` | Game paused or resumed |
 | `save_reset` | `reason: String` | The save file was unreadable, was kept as save.bad.json, and a fresh save started |
 
@@ -70,10 +70,11 @@ Rules:
     "study_seconds": 6.0,         # 0.0 means untimed
     "live_seconds": 9.0,
     "bubble_style": "stay",       # "stay", "fade" or "flash"
+    "bubble_seconds": 0.0,        # 0 for stay; configured fade/flash duration
     "is_review": false,           # true if picked by spaced repetition
     "twist": "",                  # "", "audible" or "decoy"
     "index_in_level": 1,          # position in the level, starts at 0 (a retry keeps it)
-    "level_size": 4,              # challenges in this level (6 for a boss)
+    "level_size": 4,              # actual size, possibly shorter due to the new-word cap
 }
 ```
 
@@ -97,6 +98,8 @@ Rules:
 | `start_session(mode: String) -> void` | `"qb"` or `"wizard"` |
 | `end_session(reason: String) -> void` | Stop the current session without grading an unfinished challenge and idle the tracker. `"quit"` for returning to the menu, `"exit"` when closing the game |
 | `start_level(level_id: String) -> void` | Begin a level |
+| `get_level_ids(mode: String) -> PackedStringArray` | Configured levels in play order |
+| `get_debug_state() -> Dictionary` | Detached snapshot: `level_id`, `tier_id`, `live_seconds`, `factor`, `recent_results`, and `progress` (`session_count`, `words` in the save format) |
 | `submit_typed_letter(letter: String) -> void` | Read it input |
 | `delete_typed_letter() -> void` | Read it backspace |
 | `skip_study() -> void` | Player is ready before the study timer ends |

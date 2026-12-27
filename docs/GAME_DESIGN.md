@@ -24,7 +24,7 @@ For how it is built, see ARCHITECTURE.md.
 | Fast success | Touchdown or long gain | Spell hits, monster poofs, combo |
 | Slow success | Short gain | Spell hits, no combo |
 | Fail | Sacked | Monster gets you, cartoon style, instant retry |
-| Boss | Two-minute drill (several plays, running clock) | Boss monster (several words in a row) |
+| Boss | Two-minute drill (six plays, each with its own timer) | Boss monster (several words in a row) |
 | Store | Locker room | Wizard shop |
 | Default tuning | Bubble fades, faster rush | Bubble stays, slow monster, short words |
 
@@ -45,7 +45,7 @@ Near misses ("1 letter away!") and an instant retry button keep a fail from feel
 
 - A challenge is one word in one direction.
 - The player must enter letters in order. A wrong letter in Read it shows red and can be deleted. In Sign it, a wrong letter is ignored and the player keeps signing.
-- The live timer only runs while the bubble is up. Pausing freezes it.
+- The live timer runs through the recall phase, including after a fade or flash hides the bubble. Pausing freezes it.
 - If the tracker is not connected, Sign it challenges become Read it challenges and a small banner explains why.
 
 ## Grades and scoring
@@ -58,8 +58,12 @@ Near misses ("1 letter away!") and an instant retry button keep a fail from feel
 ## Stars per level
 
 - 1 star: finish the level.
-- 2 stars: at least 80% of challenges succeeded.
+- 2 stars: at least 75% of challenges succeeded.
 - 3 stars: every challenge succeeded and at least half were fast.
+
+Each challenge slot uses its final attempt for stars and perfect-level status. Retrying does not add extra slots.
+The first level may be shorter: at most 3 new words in QB and 2 in Wizard, without repeats.
+Later levels use learning words to reach 4 challenges, or 6 for a boss.
 
 ## Difficulty plan
 
@@ -80,13 +84,15 @@ Levels follow a sawtooth curve: each group of levels ramps up to a boss, then th
 - Track the last 8 challenges.
 - Two fails in a row: next live timer is 15% longer (at most 30% longer than the level's base).
 - Three fast successes in a row: next live timer is 8% shorter (at most 20% shorter than base).
+- Each adjustment consumes its run; two more consecutive fails or three more fasts trigger the next adjustment. A slow success breaks both runs.
 - Adjustments reset at the start of each level group (a season or a world).
 - Target: players succeed on roughly 3 out of 4 challenges. This is a design target, tune it with playtests.
 
 ### Word review (spaced repetition)
 
 Each word has a box from 1 to 5. Correct moves it up one box, a miss sends it back to box 1.
-Box 1 words show up every session, box 5 words rarely. Each level mixes about 70% words from the current pack and 30% review words that are due.
+Box 1 words become due after one session, box 5 after sixteen sessions. Entering a mode starts a session.
+Progress stays in memory until saves arrive in M10. Wizard mode always keeps the bubble visible. Each level mixes about 70% words from the current pack and 30% review words that are due.
 
 ## Rewards and store
 

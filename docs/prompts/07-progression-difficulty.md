@@ -35,6 +35,8 @@ When done, report what you changed and give me a 10 minute playtest plan.
 
 ## After the agent finishes
 
+The approved table, implementation rules and ten-minute check are in [M7_PLAYTEST.md](../M7_PLAYTEST.md).
+
 - [ ] Play a full season. Does each boss feel hard but winnable? Does each new group feel fresh?
 - [ ] Watch the F10 overlay while failing on purpose. Does the game ease off?
 - [ ] Tune numbers in `difficulty.json`, not in code.

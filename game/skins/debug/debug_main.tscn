@@ -173,4 +173,21 @@ text = "Tracker: disconnected (last: none)"
 [node name="Help" type="Label" parent="Margin/Rows"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
-text = "Read it: type A to Z; Backspace deletes. Sign it: sign the displayed word. The tracker supplies accepted letters. F9 returns to the menu."
+text = "Read it: type A to Z; Backspace deletes. Sign it: sign the word. F9: menu. F10: progression."
+
+[node name="ProgressionPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 930.0
+offset_top = 150.0
+offset_right = 1256.0
+offset_bottom = 610.0
+mouse_filter = 2
+
+[node name="ProgressionText" type="RichTextLabel" parent="ProgressionPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 18
+text = "PROGRESSION (F10)"
+scroll_active = true

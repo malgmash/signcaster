@@ -33,7 +33,11 @@ var _challenge: Dictionary = {}
 var _typed: String = ""
 var _challenges_made: int = 0
 var _fast_streak: int = 0
-var _next_sign_it: bool = false
+var _level_results: Dictionary = {}
+var _used_words: PackedStringArray = []
+var _audible_done: bool = false
+var _bubble_hidden: bool = false
+var _bubble_started_at: float = 0.0
 var _unavailable_announced: bool = false
 var _tracker_client: Node = null
 var _tracker_was_connected: bool = false
@@ -64,7 +68,8 @@ func start_session(mode: String) -> void:
 	_state = STATE_IDLE
 	_challenge = {}
 	_typed = ""
-	_next_sign_it = false
+	Difficulty.reset_group()
+	WordBank.start_session()
 	_unavailable_announced = false
 	_tracker_was_connected = _tracker().is_tracker_connected()
 	set_paused(false)
@@ -106,6 +111,11 @@ func start_level(level_id: String) -> void:
 		push_error("ChallengeManager: no words fit level '%s'" % level_id)
 		return
 	_level_id = level_id
+	Difficulty.start_level(level_id)
+	_level_results.clear()
+	_used_words.clear()
+	for entry: Dictionary in _level_words:
+		_used_words.append(entry["id"])
 	_word_index = -1
 	_fast_streak = 0
 	_state = STATE_IDLE
@@ -131,6 +141,7 @@ func skip_study() -> void:
 
 ## Checks a typed letter against the next expected letter (Read it).
 func submit_typed_letter(letter: String) -> void:
+	_check_live_events()
 	_fallback_if_needed()
 	if not _accepts_typing():
 		return
@@ -158,6 +169,7 @@ func delete_typed_letter() -> void:
 
 ## Checks a signed letter against the next expected letter; wrong guesses are ignored.
 func on_signed_letter(letter: String) -> void:
+	_check_live_events()
 	_fallback_if_needed()
 	if _state != STATE_LIVE or _paused or _challenge["direction"] != DIRECTION_SIGN_IT:
 		return
@@ -178,6 +190,10 @@ func give_up() -> void:
 ## Restarts the last failed challenge from its study phase, with the same word.
 func retry() -> void:
 	if _state == STATE_RETRY_OFFERED:
+		# The same target gets the current assistance; an already fired audible is not repeated.
+		_challenge["live_seconds"] = Difficulty.live_seconds_for(
+			Difficulty.get_tier(_level_id), _mode
+		)
 		_start_study()
 
 
@@ -215,6 +231,8 @@ func tick() -> void:
 		EventBus.timer_ticked.emit(_challenge["id"], maxf(time_left, 0.0) / live_seconds)
 		if time_left <= 0.0:
 			_fail(REASON_TIMEOUT)
+		else:
+			_check_live_events()
 
 
 ## Grades a success. [param prior_fasts] is the fast streak before this challenge.
@@ -251,13 +269,26 @@ func is_paused() -> bool:
 	return _paused
 
 
+## A detached debug snapshot with current timing, tier and learning progress.
+func get_debug_state() -> Dictionary:
+	var tier: Dictionary = Difficulty.get_tier(_level_id)
+	return {
+		"level_id": _level_id,
+		"tier_id": tier.get("id", ""),
+		"live_seconds": _challenge.get("live_seconds", 0.0),
+		"factor": Difficulty.get_factor(),
+		"recent_results": Difficulty.get_recent_results(),
+		"progress": WordBank.get_progress(),
+	}
+
+
 func _advance() -> void:
 	_word_index += 1
 	if _word_index >= _level_words.size():
 		_state = STATE_LEVEL_DONE
-		# TODO(M8): stars, coins and perfect come from Economy.
-		EventBus.level_completed.emit(_level_id, 0, 0, false)
+		_complete_level()
 		return
+	_audible_done = false
 	_challenge = _make_challenge(_level_words[_word_index])
 	_state = STATE_IDLE
 	EventBus.challenge_created.emit(_challenge)
@@ -272,11 +303,12 @@ func _make_challenge(entry: Dictionary) -> Dictionary:
 		"id": ID_FORMAT % _challenges_made,
 		"word": str(entry["word"]),
 		"word_id": str(entry["id"]),
-		"direction": _pick_direction(),
+		"direction": _pick_direction(tier),
 		"study_seconds": Difficulty.study_seconds_for(_mode),
 		"live_seconds": Difficulty.live_seconds_for(tier, _mode),
 		"bubble_style": Difficulty.bubble_style_for(tier, _mode),
-		"is_review": false,  # TODO(M7): true when WordBank picked it for review.
+		"bubble_seconds": _bubble_seconds(Difficulty.bubble_style_for(tier, _mode)),
+		"is_review": WordBank.is_due(entry["id"]),
 		"twist": "" if twist == null else str(twist),
 		"index_in_level": _word_index,
 		"level_size": _level_words.size(),
@@ -284,6 +316,7 @@ func _make_challenge(entry: Dictionary) -> Dictionary:
 
 
 func _start_study() -> void:
+	WordBank.introduce(_challenge["word_id"])
 	_typed = ""
 	_state = STATE_STUDY
 	_restart_phase_clock()
@@ -297,6 +330,8 @@ func _start_live() -> void:
 	EventBus.study_ended.emit(_challenge["id"])
 	_state = STATE_LIVE
 	_restart_phase_clock()
+	_bubble_hidden = false
+	_bubble_started_at = 0.0
 	EventBus.live_started.emit(
 		_challenge["id"], _challenge["live_seconds"], _challenge["bubble_style"]
 	)
@@ -324,8 +359,9 @@ func _fail(reason: String) -> void:
 	EventBus.retry_offered.emit(_challenge["id"])
 
 
-# Both are no-ops until M7. Wired now so M7 only has to fill them in.
 func _record(grade: String, success: bool) -> void:
+	# The final attempt replaces this slot's grade, so retries cannot inflate level stars.
+	_level_results[_word_index] = grade
 	Difficulty.record_result(grade)
 	WordBank.record_result(_challenge["word_id"], success)
 
@@ -346,14 +382,66 @@ func _tracker() -> Node:
 	return _tracker_client if _tracker_client != null else TrackerClient
 
 
-func _pick_direction() -> String:
-	# M6 alternates, beginning with Read it. M7 will use the tier's directions.
-	var direction: String = DIRECTION_SIGN_IT if _next_sign_it else DIRECTION_READ_IT
-	_next_sign_it = not _next_sign_it
+func _pick_direction(tier: Dictionary) -> String:
+	var direction: String = Difficulty.direction_for(tier)
 	if direction == DIRECTION_SIGN_IT and not _tracker().is_tracker_connected():
 		_announce_unavailable()
 		return DIRECTION_READ_IT
 	return direction
+
+
+func _complete_level() -> void:
+	var successes: int = 0
+	var fasts: int = 0
+	for grade: String in _level_results.values():
+		successes += 1 if grade != GRADE_FAIL else 0
+		fasts += 1 if grade == GRADE_FAST else 0
+	var total: int = _level_words.size()
+	EventBus.level_completed.emit(
+		_level_id, Economy.stars_for(successes, fasts, total), 0, successes == total
+	)
+
+
+func _bubble_seconds(style: String) -> float:
+	return float(Config.get_difficulty()["presentation"].get(style + "_seconds", 0.0))
+
+
+func _check_live_events() -> void:
+	if _state != STATE_LIVE or _paused or _time_left() <= 0.0:
+		return
+	var elapsed: float = _phase_elapsed()
+	var settings: Dictionary = Config.get_difficulty()["presentation"]
+	var audible_at: float = float(_challenge["live_seconds"]) * float(settings["audible_at_ratio"])
+	if not _audible_done and _challenge["twist"] == "audible" and elapsed >= audible_at:
+		_change_word()
+	# TODO: decoy waits for reviewed sign media and a separate design pass.
+	var visible_seconds: float = float(_challenge["bubble_seconds"])
+	if (
+		not _bubble_hidden
+		and visible_seconds > 0.0
+		and elapsed - _bubble_started_at >= visible_seconds
+	):
+		_bubble_hidden = true
+		EventBus.bubble_style_changed.emit(_challenge["id"], "hidden")
+
+
+func _change_word() -> void:
+	_audible_done = true
+	var entry: Dictionary = WordBank.pick_alternate(
+		Difficulty.get_tier(_level_id), _mode, _used_words
+	)
+	if entry.is_empty():
+		return
+	_used_words.append(entry["id"])
+	_challenge["word_id"] = entry["id"]
+	_challenge["word"] = entry["word"]
+	_challenge["is_review"] = WordBank.is_due(entry["id"])
+	_typed = ""
+	_bubble_hidden = false
+	_bubble_started_at = _phase_elapsed()
+	_update_tracker_activity()
+	EventBus.word_changed.emit(_challenge["id"], _challenge["word"])
+	EventBus.bubble_style_changed.emit(_challenge["id"], _challenge["bubble_style"])
 
 
 func _fallback_if_needed() -> void:

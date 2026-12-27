@@ -1,18 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
   "challenges_per_level": 4,
   "modes": {
     "qb": {
       "study_seconds": 6,
       "timer_scale": 1.0,
       "default_bubble": "fade",
-      "max_new_words_per_level": 3
+      "max_new_words_per_level": 3,
+      "keep_bubble": false
     },
     "wizard": {
       "study_seconds": 0,
       "timer_scale": 1.6,
       "default_bubble": "stay",
-      "max_new_words_per_level": 2
+      "max_new_words_per_level": 2,
+      "keep_bubble": true
     }
   },
   "tiers": [
@@ -72,6 +74,184 @@
       "twist": null,
       "is_boss": true,
       "challenges": 6
+    },
+    {
+      "id": "t5",
+      "live_seconds": 10,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "stay",
+      "directions": [
+        "read_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t6",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "stay",
+      "directions": [
+        "read_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t7",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "stay",
+      "directions": [
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t8_boss",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "stay",
+      "directions": [
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": true,
+      "challenges": 6
+    },
+    {
+      "id": "t9",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "stay",
+      "directions": [
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t10",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "stay",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t11",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "fade",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t12_boss",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "fade",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": true,
+      "challenges": 6
+    },
+    {
+      "id": "t13",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "fade",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t14",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "flash",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": null,
+      "is_boss": false
+    },
+    {
+      "id": "t15",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "flash",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": "audible",
+      "is_boss": false
+    },
+    {
+      "id": "t16_boss",
+      "live_seconds": 9,
+      "word_length": [
+        3,
+        4
+      ],
+      "bubble_style": "flash",
+      "directions": [
+        "read_it",
+        "sign_it"
+      ],
+      "twist": "audible",
+      "is_boss": true,
+      "challenges": 6
     }
   ],
   "groups": [
@@ -82,6 +262,33 @@
         "t2",
         "t3",
         "t4_boss"
+      ]
+    },
+    {
+      "id": "group_2",
+      "tiers": [
+        "t5",
+        "t6",
+        "t7",
+        "t8_boss"
+      ]
+    },
+    {
+      "id": "group_3",
+      "tiers": [
+        "t9",
+        "t10",
+        "t11",
+        "t12_boss"
+      ]
+    },
+    {
+      "id": "group_4",
+      "tiers": [
+        "t13",
+        "t14",
+        "t15",
+        "t16_boss"
       ]
     }
   ],
@@ -104,5 +311,10 @@
       8,
       16
     ]
+  },
+  "presentation": {
+    "fade_seconds": 2.5,
+    "flash_seconds": 0.8,
+    "audible_at_ratio": 0.5
   }
 }

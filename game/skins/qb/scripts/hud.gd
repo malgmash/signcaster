@@ -7,8 +7,10 @@ extends HBoxContainer
 
 
 ## Shows the drive number and which play of the drive this is (both start at 1).
-func set_play(drive: int, play: int, plays_in_drive: int) -> void:
-	_drive_label.text = "Drive %d    Play %d of %d" % [drive, play, plays_in_drive]
+func set_play(group: int, drive: int, play: int, plays_in_drive: int) -> void:
+	_drive_label.text = (
+		"Group %d    Drive %d    Play %d of %d" % [group, drive, play, plays_in_drive]
+	)
 
 
 ## Shows the points earned this drive.

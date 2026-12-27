@@ -1,7 +1,7 @@
 extends Node
 ## Word packs, spaced repetition boxes and word picking.
 ##
-## Picking since M2. Leitner boxes come in M7.
+## Progress is held in memory until saves arrive in M10.
 ## See docs/ARCHITECTURE.md, "Picking the next challenge".
 
 ## The mode whose words must all be kid_safe.
@@ -10,6 +10,8 @@ const KIDS_MODE: String = "wizard"
 const DEFAULT_UNLOCK: String = "default"
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _session_count: int = 0
+var _progress: Dictionary = {}
 
 
 func _ready() -> void:
@@ -21,18 +23,91 @@ func set_seed(new_seed: int) -> void:
 	_rng.seed = new_seed
 
 
-## Picks up to [param count] different words that fit [param tier] in [param mode].
-## Returns fewer if the packs do not have enough matching words.
+## Advances the review calendar when the player enters a mode.
+func start_session() -> void:
+	_session_count += 1
+
+
+## Clears in-memory progress and the session calendar, useful for a fresh-profile test.
+func reset_progress() -> void:
+	_progress.clear()
+	_session_count = 0
+
+
+## Records a word as introduced when study starts, even if the player quits before grading.
+func introduce(word_id: String) -> void:
+	if not _progress.has(word_id) and not get_word(word_id).is_empty():
+		_progress[word_id] = {
+			"box": 1, "last_seen_session": _session_count, "seen": 0, "correct": 0
+		}
+
+
+## True when a previously introduced word is due in the current session.
+func is_due(word_id: String) -> bool:
+	if not _progress.has(word_id):
+		return false
+	var entry: Dictionary = _progress[word_id]
+	var intervals: Array = Config.get_difficulty()["review"]["due_every_sessions"]
+	return _session_count - int(entry["last_seen_session"]) >= int(intervals[int(entry["box"]) - 1])
+
+
+## A detached snapshot in the documented save format; no data is written to disk.
+func get_progress() -> Dictionary:
+	return {"session_count": _session_count, "words": _progress.duplicate(true)}
+
+
+## Picks distinct eligible words, mixing due review with learning and a capped number of new words.
+## Short introductory levels honor the cap instead of repeating words to fill the level.
 func pick_words(tier: Dictionary, mode: String, count: int) -> Array[Dictionary]:
-	# TODO(M7): mix in about 30% due review words and respect max_new_words_per_level.
 	var pool: Array[Dictionary] = _matching_words(tier, mode)
 	_shuffle(pool)
-	return pool.slice(0, mini(count, pool.size()))
+	var current: Array[Dictionary] = []
+	var due: Array[Dictionary] = []
+	var new_count: int = 0
+	var cap: int = int(Config.get_difficulty()["modes"][mode]["max_new_words_per_level"])
+	for entry: Dictionary in pool:
+		var word_id: String = entry["id"]
+		if is_due(word_id):
+			due.append(entry)
+		elif _progress.has(word_id):
+			current.append(entry)
+		elif new_count < cap:
+			current.append(entry)
+			new_count += 1
+	var size: int = mini(maxi(count, 0), current.size() + due.size())
+	var share: float = float(Config.get_difficulty()["review"]["review_share"]) * size
+	# Stochastic rounding preserves 30% across small levels (rather than always rounding down).
+	var reviews: int = floori(share) + (1 if _rng.randf() < share - floorf(share) else 0)
+	var picked: Array[Dictionary] = due.slice(0, mini(reviews, due.size()))
+	picked.append_array(current.slice(0, mini(size - picked.size(), current.size())))
+	if picked.size() < size:
+		picked.append_array(due.slice(mini(reviews, due.size()), due.size()))
+	picked = picked.slice(0, size)
+	_shuffle(picked)
+	return picked
 
 
-## Records a success or miss so the word moves between boxes. TODO(M7)
-func record_result(_word_id: String, _success: bool) -> void:
-	pass
+## Picks a familiar alternate without consuming new-word slots or repeating a level word.
+func pick_alternate(tier: Dictionary, mode: String, excluded: PackedStringArray) -> Dictionary:
+	var pool: Array[Dictionary] = _matching_words(tier, mode)
+	_shuffle(pool)
+	for entry: Dictionary in pool:
+		if _progress.has(entry["id"]) and not excluded.has(entry["id"]):
+			return entry
+	return {}
+
+
+## Records a success or miss, updates the Leitner box and restarts its due interval.
+func record_result(word_id: String, success: bool) -> void:
+	introduce(word_id)
+	if not _progress.has(word_id):
+		return
+	var entry: Dictionary = _progress[word_id]
+	var boxes: int = int(Config.get_difficulty()["review"]["boxes"])
+	entry["box"] = mini(int(entry["box"]) + 1, boxes) if success else 1
+	entry["last_seen_session"] = _session_count
+	entry["seen"] += 1
+	entry["correct"] += 1 if success else 0
 
 
 ## The word entry for [param word_id], or an empty dictionary if unknown.
