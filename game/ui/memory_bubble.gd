@@ -36,6 +36,12 @@ func show_word(word: String) -> void:
 
 ## Shows one sign card per letter of [param word], with no letters (Read it: the player types it).
 func show_signs(word: String) -> void:
+	replace_with_signs(word)
+	_appear()
+
+
+## Changes the signs without restarting the fade, used when input falls back to typing.
+func replace_with_signs(word: String) -> void:
 	_clear_signs()
 	for letter: String in word:
 		var card: Control = SignCardScene.instantiate()
@@ -45,7 +51,6 @@ func show_signs(word: String) -> void:
 		_signs.add_child(card)
 	_word.visible = false
 	_signs.visible = true
-	_appear()
 
 
 ## Switches to [param style]: "stay", "fade" or "flash".

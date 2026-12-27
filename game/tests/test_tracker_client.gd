@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# GUT uses one public method per case.
 extends GutTest
 ## TrackerClient: packet parsing, the status rules and the 2 second silence rule.
 ##
@@ -11,11 +13,13 @@ const METHODS: PackedStringArray = [
 const START_TIME: float = 50.0
 
 var _client: Node
+var _forwarded: Array[String] = []
 
 
 func before_each() -> void:
 	Clock.set_fake_time(START_TIME)
-	_client = autofree(TrackerClientScript.new())
+	_forwarded.clear()
+	_client = autofree(TrackerClientScript.new(_record_letter))
 	watch_signals(EventBus)
 
 
@@ -25,6 +29,10 @@ func after_each() -> void:
 
 func _packet(text: String) -> PackedByteArray:
 	return text.to_utf8_buffer()
+
+
+func _record_letter(letter: String) -> void:
+	_forwarded.append(letter)
 
 
 func _hear(text: String) -> void:
@@ -194,3 +202,28 @@ func test_expect_and_idle_messages() -> void:
 	)
 	_client.idle()
 	assert_eq(_client.get_last_sent(), {"v": 1, "type": "idle"})
+
+
+func test_valid_letters_are_forwarded_once_in_received_order() -> void:
+	for letter: String in "MOON":
+		_hear(JSON.stringify({"v": 1, "type": "letter", "letter": letter}))
+	assert_eq(_forwarded, ["M", "O", "O", "N"])
+
+
+func test_malformed_letters_are_dropped_before_updating_connection() -> void:
+	var bad: Array = [null, false, 1, [], {}, "", "AB", "a", "1", "é"]
+	for value: Variant in bad:
+		var message: Dictionary = {"v": 1, "type": "letter", "letter": value}
+		assert_eq(_client.parse_packet(_packet(JSON.stringify(message))), {})
+		_client.handle_message(message)
+	assert_eq(_forwarded.size(), 0)
+	assert_eq(_client.get_status(), "disconnected")
+
+
+func test_problem_status_blocks_letters_until_ok() -> void:
+	_hear('{"v": 1, "type": "status", "status": "model_missing"}')
+	_hear('{"v": 1, "type": "letter", "letter": "A"}')
+	assert_eq(_forwarded.size(), 0)
+	_hear('{"v": 1, "type": "status", "status": "ok"}')
+	_hear('{"v": 1, "type": "letter", "letter": "B"}')
+	assert_eq(_forwarded, ["B"])

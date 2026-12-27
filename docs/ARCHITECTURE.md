@@ -128,7 +128,7 @@ sequenceDiagram
     S->>G: skip_study()
     G->>CM: skip_study()
     CM-->>S: live_started (bubble shows BLUE)
-    CM->>TC: expect("BLUE")
+    CM->>TC: expect(challenge_id, "BLUE")
     TC->>T: expect message
     T-->>TC: letter B
     TC->>CM: on_signed_letter("B")
@@ -148,6 +148,26 @@ sequenceDiagram
    Respect the tier's word length, the mode's `max_new_words_per_level`, and `kid_safe` in Wizard mode. Never repeat a word inside one level.
 3. Pick a direction from the tier's list. If `TrackerClient` is not connected, use `read_it` and emit `sign_it_unavailable` once per session.
 4. Apply the mode's `timer_scale` and the current rubber-band factor to `live_seconds`.
+
+M6 temporarily alternates Read it and Sign it, starting with Read it each session, instead of
+using the tier's direction list. Retries keep their direction. M7 replaces this temporary rule
+with the tier rules above. If a Sign it slot is unavailable it becomes Read it; reconnecting
+only enables future Sign it slots and never changes a challenge back in the middle of play.
+
+### Tracker lifecycle and fallback
+
+- `expect(challenge_id, word)` is sent when a Sign it challenge becomes live and when it resumes
+  after a pause. The resume message resets the tracker smoother so a letter held during pause
+  can be recognized again. Already accepted letters stay accepted in the game.
+- `idle()` is sent during study, Read it, pause, results and session exit. Letters received in
+  those states are ignored. A newly connected tracker also receives the current activity state.
+- `no_hand` still counts as connected. Silence or a tracker problem such as `no_camera` makes
+  it unavailable. A Sign it challenge then becomes Read it, even during study or pause.
+- Mid-challenge fallback emits `challenge_direction_changed` without restarting the phase
+  clock or clearing accepted letters. The skins update the bubble and input instructions.
+  `sign_it_unavailable` explains the fallback once per session.
+- Skins call `Game.end_session("quit")` before returning to the menu. Closing the game ends
+  any remaining session with reason `"exit"`. Neither action grades the unfinished challenge.
 
 ### Spaced repetition (Leitner boxes)
 

@@ -23,6 +23,7 @@ Rules:
 | Signal | Arguments | Emitted when |
 | --- | --- | --- |
 | `challenge_created` | `challenge: Dictionary` | Engine picks the next word and direction |
+| `challenge_direction_changed` | `challenge_id: String, direction: String` | An existing Sign it challenge becomes Read it, including during study or pause. The word, timer and accepted letters stay unchanged |
 | `study_started` | `challenge_id: String, seconds: float` | Study phase begins (`seconds` is 0 for untimed study) |
 | `study_ended` | `challenge_id: String` | Study phase ends |
 | `live_started` | `challenge_id: String, seconds: float, bubble_style: String` | Pressure timer starts and the memory bubble appears |
@@ -53,7 +54,7 @@ Rules:
 | --- | --- | --- |
 | `tracker_status_changed` | `status: String` | `"connected"`, `"no_hand"`, `"disconnected"` (also while the tracker reports a problem such as `no_camera`) |
 | `tracker_message_received` | `message_type: String, detail: String` | Any tracker message arrived. `detail` is set for `status` messages, like `"no_camera: Camera index 0 could not be opened"`. For debug views |
-| `sign_it_unavailable` | `reason: String` | Sign it challenges are being converted to Read it |
+| `sign_it_unavailable` | `reason: String` | Once per session when Sign it first falls back to Read it (`"disconnected"`). Each later mid-challenge fallback still emits `challenge_direction_changed` |
 | `difficulty_adjusted` | `knob: String, value: float` | Rubber-banding changes a knob (for debug overlay) |
 | `paused_changed` | `paused: bool` | Game paused or resumed |
 | `save_reset` | `reason: String` | The save file was unreadable, was kept as save.bad.json, and a fresh save started |
@@ -94,6 +95,7 @@ Rules:
 | Method | Purpose |
 | --- | --- |
 | `start_session(mode: String) -> void` | `"qb"` or `"wizard"` |
+| `end_session(reason: String) -> void` | Stop the current session without grading an unfinished challenge and idle the tracker. `"quit"` for returning to the menu, `"exit"` when closing the game |
 | `start_level(level_id: String) -> void` | Begin a level |
 | `submit_typed_letter(letter: String) -> void` | Read it input |
 | `delete_typed_letter() -> void` | Read it backspace |

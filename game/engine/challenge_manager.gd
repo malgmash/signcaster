@@ -15,6 +15,7 @@ const STATE_REWARD: String = "reward"
 const STATE_LEVEL_DONE: String = "level_done"
 
 const DIRECTION_READ_IT: String = "read_it"
+const DIRECTION_SIGN_IT: String = "sign_it"
 const REASON_TIMEOUT: String = "timeout"
 const REASON_GAVE_UP: String = "gave_up"
 const GRADE_FAST: String = "fast"
@@ -32,11 +33,20 @@ var _challenge: Dictionary = {}
 var _typed: String = ""
 var _challenges_made: int = 0
 var _fast_streak: int = 0
+var _next_sign_it: bool = false
+var _unavailable_announced: bool = false
+var _tracker_client: Node = null
+var _tracker_was_connected: bool = false
 
 var _paused: bool = false
 var _phase_started_at: float = 0.0
 var _paused_total: float = 0.0
 var _paused_at: float = 0.0
+
+
+func _init(tracker: Node = null) -> void:
+	# Tests supply a socket-free tracker; the game uses the autoload.
+	_tracker_client = tracker
 
 
 func _process(_delta: float) -> void:
@@ -52,8 +62,30 @@ func start_session(mode: String) -> void:
 	_challenges_made = 0
 	_level_id = ""
 	_state = STATE_IDLE
+	_challenge = {}
+	_typed = ""
+	_next_sign_it = false
+	_unavailable_announced = false
+	_tracker_was_connected = _tracker().is_tracker_connected()
+	set_paused(false)
+	_tracker().idle()
 	# TODO(M8): pass the equipped skin variant once skins have them.
 	EventBus.session_started.emit(mode, mode)
+
+
+## Ends the session without grading an unfinished challenge, and idles the tracker.
+func end_session(reason: String) -> void:
+	if _mode.is_empty():
+		return
+	_state = STATE_IDLE
+	_mode = ""
+	_level_id = ""
+	_level_words.clear()
+	_challenge = {}
+	_typed = ""
+	set_paused(false)
+	_tracker().idle()
+	EventBus.session_ended.emit(reason)
 
 
 ## Begins the level [param level_id] and its first challenge.
@@ -99,6 +131,7 @@ func skip_study() -> void:
 
 ## Checks a typed letter against the next expected letter (Read it).
 func submit_typed_letter(letter: String) -> void:
+	_fallback_if_needed()
 	if not _accepts_typing():
 		return
 	var typed: String = letter.to_upper()
@@ -112,10 +145,7 @@ func submit_typed_letter(letter: String) -> void:
 	if typed != word[index]:
 		EventBus.letter_rejected.emit(_challenge["id"], typed, index)
 		return
-	_typed += typed
-	EventBus.letter_accepted.emit(_challenge["id"], typed, index)
-	if _typed.length() == word.length():
-		_succeed()
+	_accept_letter(typed)
 
 
 ## Removes the last accepted letter (Read it only).
@@ -126,9 +156,17 @@ func delete_typed_letter() -> void:
 	EventBus.letter_removed.emit(_challenge["id"], _typed.length())
 
 
-## Checks a letter from the tracker. Wrong letters are ignored (Sign it). TODO(M6)
-func on_signed_letter(_letter: String) -> void:
-	pass
+## Checks a signed letter against the next expected letter; wrong guesses are ignored.
+func on_signed_letter(letter: String) -> void:
+	_fallback_if_needed()
+	if _state != STATE_LIVE or _paused or _challenge["direction"] != DIRECTION_SIGN_IT:
+		return
+	if _time_left() <= 0.0:
+		_fail(REASON_TIMEOUT)
+		return
+	var word: String = _challenge["word"]
+	if letter.length() == 1 and letter == word[_typed.length()]:
+		_accept_letter(letter)
 
 
 ## Ends the live challenge as a fail with reason "gave_up".
@@ -152,11 +190,19 @@ func set_paused(paused: bool) -> void:
 	else:
 		_paused_total += Clock.now() - _paused_at
 	_paused = paused
+	_fallback_if_needed()
+	_update_tracker_activity()
 	EventBus.paused_changed.emit(paused)
 
 
 ## Runs the timers. Called every frame; tests call it after Clock.advance().
 func tick() -> void:
+	var connected: bool = _tracker().is_tracker_connected()
+	if connected and not _tracker_was_connected:
+		_update_tracker_activity()
+	_tracker_was_connected = connected
+	# Disconnects also apply while paused, without restarting either phase clock.
+	_fallback_if_needed()
 	if _paused:
 		return
 	if _state == STATE_STUDY:
@@ -226,8 +272,7 @@ func _make_challenge(entry: Dictionary) -> Dictionary:
 		"id": ID_FORMAT % _challenges_made,
 		"word": str(entry["word"]),
 		"word_id": str(entry["id"]),
-		# TODO(M6): pick from tier.directions and fall back to read_it without the tracker.
-		"direction": DIRECTION_READ_IT,
+		"direction": _pick_direction(),
 		"study_seconds": Difficulty.study_seconds_for(_mode),
 		"live_seconds": Difficulty.live_seconds_for(tier, _mode),
 		"bubble_style": Difficulty.bubble_style_for(tier, _mode),
@@ -242,22 +287,27 @@ func _start_study() -> void:
 	_typed = ""
 	_state = STATE_STUDY
 	_restart_phase_clock()
+	_fallback_if_needed()
+	_tracker().idle()
 	EventBus.study_started.emit(_challenge["id"], _challenge["study_seconds"])
 
 
 func _start_live() -> void:
+	_fallback_if_needed()
 	EventBus.study_ended.emit(_challenge["id"])
 	_state = STATE_LIVE
 	_restart_phase_clock()
 	EventBus.live_started.emit(
 		_challenge["id"], _challenge["live_seconds"], _challenge["bubble_style"]
 	)
+	_update_tracker_activity()
 
 
 func _succeed() -> void:
 	var result: Dictionary = grade_result(_time_left(), _challenge["live_seconds"], _fast_streak)
 	_fast_streak = result["combo"]
 	_state = STATE_SUCCEEDED
+	_tracker().idle()
 	_record(result["grade"], true)
 	EventBus.challenge_succeeded.emit(_challenge["id"], result)
 	_state = STATE_REWARD
@@ -266,6 +316,7 @@ func _succeed() -> void:
 func _fail(reason: String) -> void:
 	_fast_streak = 0
 	_state = STATE_FAILED
+	_tracker().idle()
 	_record(GRADE_FAIL, false)
 	var word: String = _challenge["word"]
 	EventBus.challenge_failed.emit(_challenge["id"], reason, _typed.length(), word.length())
@@ -281,6 +332,53 @@ func _record(grade: String, success: bool) -> void:
 
 func _accepts_typing() -> bool:
 	return _state == STATE_LIVE and not _paused and _challenge["direction"] == DIRECTION_READ_IT
+
+
+func _accept_letter(letter: String) -> void:
+	var index: int = _typed.length()
+	_typed += letter
+	EventBus.letter_accepted.emit(_challenge["id"], letter, index)
+	if _typed.length() == str(_challenge["word"]).length():
+		_succeed()
+
+
+func _tracker() -> Node:
+	return _tracker_client if _tracker_client != null else TrackerClient
+
+
+func _pick_direction() -> String:
+	# M6 alternates, beginning with Read it. M7 will use the tier's directions.
+	var direction: String = DIRECTION_SIGN_IT if _next_sign_it else DIRECTION_READ_IT
+	_next_sign_it = not _next_sign_it
+	if direction == DIRECTION_SIGN_IT and not _tracker().is_tracker_connected():
+		_announce_unavailable()
+		return DIRECTION_READ_IT
+	return direction
+
+
+func _fallback_if_needed() -> void:
+	if _state != STATE_STUDY and _state != STATE_LIVE:
+		return
+	if _challenge["direction"] != DIRECTION_SIGN_IT or _tracker().is_tracker_connected():
+		return
+	_challenge["direction"] = DIRECTION_READ_IT
+	_tracker().idle()
+	EventBus.challenge_direction_changed.emit(_challenge["id"], DIRECTION_READ_IT)
+	_announce_unavailable()
+
+
+func _announce_unavailable() -> void:
+	if _unavailable_announced:
+		return
+	_unavailable_announced = true
+	EventBus.sign_it_unavailable.emit("disconnected")
+
+
+func _update_tracker_activity() -> void:
+	if _state == STATE_LIVE and not _paused and _challenge["direction"] == DIRECTION_SIGN_IT:
+		_tracker().expect(_challenge["id"], _challenge["word"])
+	else:
+		_tracker().idle()
 
 
 func _restart_phase_clock() -> void:

@@ -93,6 +93,65 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="TrackerPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -370.0
+offset_top = 52.0
+offset_right = -16.0
+offset_bottom = 140.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Rows" type="VBoxContainer" parent="TrackerPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusRow" type="HBoxContainer" parent="TrackerPanel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TrackerIcon" type="Label" parent="TrackerPanel/Rows/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "●"
+
+[node name="TrackerStatus" type="Label" parent="TrackerPanel/Rows/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Camera: tracker disconnected"
+
+[node name="DirectionLabel" type="Label" parent="TrackerPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "READ IT: type the word"
+
+[node name="AcceptedLetters" type="Label" parent="TrackerPanel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Letters: ___"
+
+[node name="FallbackBanner" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 48.0
+offset_right = -386.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(1, 0.87, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 2
+mouse_filter = 2
+
 [node name="PauseOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false

@@ -7,7 +7,7 @@ extends Node
 ## - "connected" after any tracker message, "no_hand" while the tracker says no hand is visible.
 ## - "disconnected" after 2 s of silence, or while the tracker reports a problem (no_camera...),
 ##   because then Sign it cannot work even though the tracker is alive.
-## Signed letters reach ChallengeManager in M6.
+## Valid signed letters reach ChallengeManager, which owns input checking and timing.
 
 const HOST: String = "127.0.0.1"
 const GAME_PORT: int = 47800
@@ -34,6 +34,12 @@ var _hand_present: bool = true
 var _problem: String = ""
 var _next_ping_at: float = 0.0
 var _last_sent: Dictionary = {}
+var _letter_handler: Callable
+
+
+func _init(letter_handler: Callable = Callable()) -> void:
+	# Tests can observe forwarded letters without touching the live challenge autoload.
+	_letter_handler = letter_handler
 
 
 func _ready() -> void:
@@ -85,25 +91,35 @@ func parse_packet(packet: PackedByteArray) -> Dictionary:
 		return {}
 	if not TRACKER_TYPES.has(str(message.get("type", ""))):
 		return {}
-	return message
+	var invalid_letter: bool = (
+		message.get("type") == "letter" and not _valid_letter(message.get("letter"))
+	)
+	return {} if invalid_letter else message
 
 
 ## Applies one parsed tracker message: updates the status and tells the skins.
 func handle_message(message: Dictionary) -> void:
+	var kind: String = str(message.get("type", ""))
+	if kind == "letter" and not _valid_letter(message.get("letter")):
+		return
 	var was_silent: bool = not _heard
 	_heard = true
 	_last_heard_at = Clock.now()
-	var kind: String = str(message.get("type", ""))
 	var detail: String = ""
 	if kind == "hand":
 		_hand_present = bool(message.get("present", false))
 	elif kind == "status":
 		detail = _apply_status(message)
-	# TODO(M6): forward "letter" messages to ChallengeManager.on_signed_letter().
 	EventBus.tracker_message_received.emit(kind, detail)
 	if was_silent:
 		send_config()
 	_update_status()
+	if kind == "letter" and is_tracker_connected():
+		var letter: String = message["letter"]
+		if _letter_handler.is_valid():
+			_letter_handler.call(letter)
+		else:
+			ChallengeManager.on_signed_letter(letter)
 
 
 ## Checks for silence and sends the ping. Called every frame; tests call it after Clock.advance().
@@ -158,6 +174,10 @@ func _apply_status(message: Dictionary) -> String:
 	var text: String = str(message.get("detail", ""))
 	_problem = "" if value == TRACKER_OK else value
 	return value if text.is_empty() else "%s: %s" % [value, text]
+
+
+func _valid_letter(value: Variant) -> bool:
+	return value is String and value.length() == 1 and value >= "A" and value <= "Z"
 
 
 func _update_status() -> void:

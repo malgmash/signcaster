@@ -22,6 +22,7 @@ var _engine_signals: Dictionary = {}
 var _tracker_status: String = "disconnected"
 var _tracker_last: String = "none"
 var _tracker_detail: String = ""
+var _live: bool = false
 
 @onready var _mode_picker: OptionButton = %ModePicker
 @onready var _level_picker: SpinBox = %LevelPicker
@@ -56,6 +57,7 @@ func _connect_engine() -> void:
 		EventBus.level_started: _on_level_started,
 		EventBus.level_completed: _on_level_completed,
 		EventBus.challenge_created: _on_challenge_created,
+		EventBus.challenge_direction_changed: _on_challenge_direction_changed,
 		EventBus.study_started: _on_study_started,
 		EventBus.live_started: _on_live_started,
 		EventBus.timer_ticked: _on_timer_ticked,
@@ -68,6 +70,7 @@ func _connect_engine() -> void:
 		EventBus.paused_changed: _on_paused_changed,
 		EventBus.tracker_status_changed: _on_tracker_status_changed,
 		EventBus.tracker_message_received: _on_tracker_message_received,
+		EventBus.sign_it_unavailable: _on_sign_it_unavailable,
 	}
 	for engine_signal: Signal in _engine_signals:
 		engine_signal.connect(_engine_signals[engine_signal])
@@ -89,6 +92,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# unicode is the character the keyboard layout produced, so non-QWERTY keyboards work too.
 	var typed: String = char(key.unicode).to_upper() if key.unicode > 0 else ""
 	if key.keycode == KEY_F9:
+		Game.end_session("quit")
 		get_tree().change_scene_to_file(MENU_SCENE)
 	elif key.keycode == KEY_BACKSPACE:
 		Game.delete_typed_letter()
@@ -113,6 +117,7 @@ func _on_start_pressed() -> void:
 
 func _on_session_started(mode: String, _skin_id: String) -> void:
 	_session_mode = mode
+	%FallbackBanner.hide()
 	_show_event("Session started: %s" % mode)
 
 
@@ -131,6 +136,9 @@ func _on_level_completed(level_id: String, stars: int, coins: int, _perfect: boo
 
 func _on_challenge_created(challenge: Dictionary) -> void:
 	_challenge = challenge
+	if challenge["direction"] != READ_IT:
+		%FallbackBanner.hide()
+	_refresh_direction()
 	_show_event(
 		(
 			"Challenge %s (%d of %d): %s"
@@ -145,6 +153,8 @@ func _on_challenge_created(challenge: Dictionary) -> void:
 
 
 func _on_study_started(_challenge_id: String, seconds: float) -> void:
+	_live = false
+	_cards.show()
 	_typed = ""
 	_set_state("study (untimed, press Skip study)" if seconds == 0.0 else "study")
 	_word_label.text = _challenge["word"]
@@ -157,6 +167,8 @@ func _on_study_started(_challenge_id: String, seconds: float) -> void:
 
 
 func _on_live_started(_challenge_id: String, seconds: float, bubble_style: String) -> void:
+	_live = true
+	_cards.visible = _challenge["direction"] == READ_IT
 	_set_state("live, bubble %s" % bubble_style)
 	if _challenge["direction"] == READ_IT:
 		_word_label.text = HIDDEN_LETTER.repeat(str(_challenge["word"]).length())
@@ -185,6 +197,7 @@ func _on_letter_removed(_challenge_id: String, index: int) -> void:
 
 
 func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
+	_live = false
 	_set_state("succeeded, press Next")
 	_word_label.text = _challenge["word"]
 	_result_label.text = (
@@ -199,6 +212,7 @@ func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
 
 
 func _on_challenge_failed(_challenge_id: String, reason: String, correct: int, total: int) -> void:
+	_live = false
 	_set_state("failed")
 	_word_label.text = _challenge["word"]
 	_result_label.text = "Failed (%s), %d of %d letters." % [reason, correct, total]
@@ -229,6 +243,26 @@ func _on_tracker_message_received(message_type: String, detail: String) -> void:
 
 
 # Drawing
+
+
+func _on_challenge_direction_changed(challenge_id: String, direction: String) -> void:
+	if challenge_id != _challenge.get("id", ""):
+		return
+	_challenge["direction"] = direction
+	_refresh_direction()
+	_on_sign_it_unavailable("disconnected")
+	if _live:
+		_cards.show()
+		_word_label.text = HIDDEN_LETTER.repeat(str(_challenge["word"]).length())
+
+
+func _on_sign_it_unavailable(_reason: String) -> void:
+	%FallbackBanner.text = "Tracker unavailable. Continue with Read it. Time and progress are kept."
+	%FallbackBanner.show()
+
+
+func _refresh_direction() -> void:
+	%DirectionLabel.text = "Direction: %s" % _challenge.get("direction", "")
 
 
 func _refresh_tracker() -> void:
