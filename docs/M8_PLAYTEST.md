@@ -19,10 +19,11 @@ keep only each drive's best result. No debug cheat or release-build exception wa
 ## Try the locker room
 
 1. On drive results, choose **Store** or press S. Check the wallet agrees with the HUD.
-2. Select the retro jersey card to preview it. The field and inventory should stay unchanged.
-3. Choose **Buy**, then **Equip item**. Buying alone should not equip it. Expect 55 coins left
-   after the four fast drives above. The card should now say **Equipped**.
-4. Choose **Back to results**, then **Next drive**. The QB wears orange in both the huddle
+2. Hover or focus the retro jersey card to preview it. The field and inventory should stay unchanged.
+3. Activate the card once: its price should turn gold and say **Tap again to buy**, with no charge.
+   Activate it again to buy, then choose **Equip** on that card. Buying alone should not equip it.
+   Expect 55 coins left after the four fast drives above. The card should now say **Equipped**.
+4. Choose **Back**, then **Next drive**. The QB wears orange in both the huddle
    and live field. Teammates keep their home jerseys.
 5. Open Store after another drive. Use the equipment filter. Choose Night stadium and try
    its locked button: the message should name the 30 QB-star requirement and your current
@@ -34,9 +35,11 @@ keep only each drive's best result. No debug cheat or release-build exception wa
    dark night turf, and a rocking victory dance instead of the ball-spike celebration.
    Previewing and equipping must not change timers, difficulty, score or rush speed.
 
-The store supports pointer selection, Tab focus, Enter/Space for the focused button, and Esc
-to return. The item grid scrolls; selecting a category shows only that slot. The first two
-rows show items for sale before the owned equipment.
+The store supports pointer selection, Tab focus, Enter/Space for the focused card, and Esc
+to return. Category pills filter the four-column grid. Items for sale appear before owned
+equipment. Changing categories, previewing another item or closing the store cancels a
+pending purchase confirmation. Resizing the window scales and centers the prototype's
+1280x720 stage. The supplied Nunito/Fredoka fonts and exported artwork load locally.
 
 ## Debug and automated checks
 
@@ -72,9 +75,10 @@ overspending, unlock boundaries, reward totals and serialization.
 
 - Wallet, stars, inventory and equipment stay in memory across modes, drives and menu trips.
   Closing the game resets them. Disk saves arrive in M10.
-- Cosmetic art uses temporary shapes for all six free/paid pairs. Catalog PNG paths remain
-  ready for final art; the validator's 24 missing-art warnings are expected. The sibling
-  `../ui-concept/` remains a separate reference, with final design choices made by its owner.
+- The locker room uses the supplied prototype's theme and artwork, adapted to the existing
+  12-item catalog. Its eight placeholder QB skin slots and rarity tiers are not content changes.
+  Final catalog PNGs are still pending, so the validator's 24 missing-art warnings remain
+  expected. The original sibling `../ui-concept/` remains separate and unchanged.
 - Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
 - Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
 - Merge the economy/store core PR before the locker-room PR. Both target `main`; keep the UI

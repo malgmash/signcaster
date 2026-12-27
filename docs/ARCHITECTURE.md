@@ -253,8 +253,13 @@ The QB locker room opens from a completed drive and closes back to the same resu
 controller uses only Game and EventBus; item cards, previews and the shared coin counter
 receive data through methods. Previewing changes no inventory. Buying and equipping are
 separate actions. Equipment updates the field and huddle immediately, while the engine
-keeps the same challenge, timer and score. Catalog art falls back to temporary shapes until
-the final cosmetic assets are supplied. The external ui-concept stays separate from the game.
+keeps the same challenge, timer and score. The locker room ports the supplied ui-concept's
+1280x720 stage, theme, local fonts, character artwork, category pills and four-column cards.
+Hover or keyboard focus previews an item. An affordable purchase first highlights
+"Tap again to buy"; a second activation buys it, and a later Equip activation equips it.
+Changing categories, previewing another item or reopening the store clears confirmation.
+Catalog art falls back to the supplied prototype artwork until final item art is available.
+The original external ui-concept stays separate; exported game assets live under game/.
 
 The debug skin's F8 store panel exposes both catalogs, Buy and Equip, the shared wallet,
 per-mode stars and transaction outcomes. It awards no cheat coins. See M8_PLAYTEST.md for

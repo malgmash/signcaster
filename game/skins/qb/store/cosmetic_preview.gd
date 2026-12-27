@@ -1,23 +1,29 @@
 extends Control
-## A cosmetic-only miniature field and QB. No engine or gameplay access.
+## Prototype stadium and QB artwork, recolored only by the selected cosmetic preview.
 
-const PlayerToken = preload("res://skins/qb/scripts/player_token.gd")
-const Appearance = preload("res://skins/qb/scripts/qb_appearance.gd")
-const PLAYER_SCALE: float = 2.5
+const ConceptPlayer = preload("res://skins/qb/scripts/concept_player.gd")
+const STADIUM: Texture2D = preload("res://skins/qb/art/concept_stadium.svg")
+const RoundedPreview: Shader = preload("res://ui/rounded_preview.gdshader")
+const PLAYER_WIDTH: float = 160.0
+const PLAYER_ASPECT: float = 170.0 / 120.0
+const PLAYER_BOTTOM: float = 18.0
 const DANCE_SECONDS: float = 0.25
 
-var _player: Node2D
+var _player: Control
 var _equipped: Dictionary = {}
 var _motion: Tween
 
 
 func _ready() -> void:
-	_player = PlayerToken.new()
-	_player.number = 7
-	_player.trim_color = Appearance.CREAM
-	_player.scale = Vector2.ONE * PLAYER_SCALE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+	var rounded: ShaderMaterial = ShaderMaterial.new()
+	rounded.shader = RoundedPreview
+	material = rounded
+	_player = ConceptPlayer.new()
 	add_child(_player)
-	resized.connect(queue_redraw)
+	resized.connect(_layout_player)
+	_layout_player()
 	set_equipment(_equipped)
 
 
@@ -36,20 +42,18 @@ func set_equipment(equipped: Dictionary) -> void:
 	queue_redraw()
 
 
+func _layout_player() -> void:
+	material.set_shader_parameter("panel_size", size)
+	_player.size = Vector2(PLAYER_WIDTH, PLAYER_WIDTH * PLAYER_ASPECT)
+	_player.position = Vector2(
+		(size.x - _player.size.x) / 2.0, size.y - _player.size.y - PLAYER_BOTTOM
+	)
+	_player.pivot_offset = Vector2(_player.size.x / 2.0, _player.size.y - PLAYER_BOTTOM)
+	queue_redraw()
+
+
 func _draw() -> void:
-	var turf: Color = Appearance.stadium_color(str(_equipped.get("stadium", "")))
-	draw_rect(Rect2(Vector2.ZERO, size), turf)
-	for step: int in range(1, 5):
-		var y: float = size.y * step / 5.0
-		draw_line(Vector2(12, y), Vector2(size.x - 12, y), Color(1, 1, 1, 0.15), 2.0)
-	if _equipped.get("stadium") == "qb.stadium.night":
-		for x: float in [0.12, 0.88]:
-			draw_circle(Vector2(size.x * x, 24), 8, Appearance.GOLD)
-	if is_instance_valid(_player):
-		_player.position = Vector2(size.x / 2.0, size.y * 0.5)
-	var ball: Vector2 = Vector2(size.x / 2.0 + 75, size.y * 0.52)
-	if _equipped.get("football") == "qb.football.glow":
-		draw_circle(ball, 25, Color(0.5, 1, 0.7, 0.2))
-	draw_set_transform(ball, -0.4, Vector2(1.35, 0.8))
-	draw_circle(Vector2.ZERO, 15, Appearance.football_color(str(_equipped.get("football", ""))))
-	draw_line(Vector2(-9, 0), Vector2(9, 0), Appearance.CREAM, 2.0)
+	var tint: Color = (
+		Color("a5b4d8") if _equipped.get("stadium") == "qb.stadium.night" else Color.WHITE
+	)
+	draw_texture_rect(STADIUM, Rect2(Vector2.ZERO, size), false, tint)

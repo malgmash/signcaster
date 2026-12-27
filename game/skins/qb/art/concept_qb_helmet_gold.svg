@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170" width="120" height="170"><g class="helmet">
+    <circle cx="62" cy="36" r="23" fill="#f3cd6b" />
+    <path d="M45 25 Q58 13 75 18" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" fill="none" stroke-linecap="round" />
+    <circle cx="56" cy="42" r="5" fill="#7a6636" />
+    <path d="M78 33 H90 M78 44 H90 M88 27 V50" stroke="#c9d1da" stroke-width="3.2" stroke-linecap="round" fill="none" />
+    <polygon points="66.0,21.0 67.3,24.2 70.8,24.5 68.1,26.7 68.9,30.0 66.0,28.3 63.1,30.0 63.9,26.7 61.2,24.5 64.7,24.2" fill="#c9d1da" />
+  </g>
+</svg>

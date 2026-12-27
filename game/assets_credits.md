@@ -5,7 +5,14 @@ Only add assets whose license allows use in a game. See CONTRIBUTING.md, "Assets
 
 | Asset | Author | License | Source link |
 | --- | --- | --- | --- |
+| Nunito variable font | The Nunito Project Authors | SIL Open Font License 1.1, bundled at `ui/fonts/nunito/OFL.txt` | [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/nunito) |
+| Fredoka variable font | The Fredoka Project Authors | SIL Open Font License 1.1, bundled at `ui/fonts/fredoka/OFL.txt` | [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/fredoka) |
 
-The QB cosmetic icons and previews are original procedural shapes implemented in
-`skins/qb/store/` and `skins/qb/scripts/`. They use no third-party image assets and remain
-temporary until the team's final art is supplied.
+The locker-room QB and football vectors come from the team's supplied sibling
+`ui-concept/art.js`. Stadium geometry, store styling and the coin come from that prototype's
+`style.css`. These are project artwork, with the overall project license still to be decided.
+
+Godot adaptations split the QB into layers, convert its jersey numeral to paths, expand CSS
+patterns into SVG geometry, and recolor layers for the existing catalog. Font files are
+unmodified; their weights are selected through Godot FontVariation resources. Everything is
+bundled locally. The game makes no requests to Google Fonts or other external services.

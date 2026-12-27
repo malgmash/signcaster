@@ -68,16 +68,20 @@ func test_earn_buy_equip_next_drive_uses_the_purchased_jersey() -> void:
 	assert_eq(_view.get_node("%CoinCounter").get_amount(), 355)
 	assert_eq(_outcome.get_node("%EarnedCoins").get_amount(), 115)
 	_open_store()
-	var card: PanelContainer = _locker._cards["qb.jersey.retro"]
-	card._select.pressed.emit()
+	var card: Control = _locker._cards["qb.jersey.retro"]
+	card._button.mouse_entered.emit()
 	assert_false(Store.is_owned("qb.jersey.retro"), "Preview never buys the selected item")
 	assert_eq(_locker.get_node("%Preview")._player.jersey_color, Appearance.RETRO)
-	card._action.pressed.emit()
+	card._button.pressed.emit()
+	assert_eq(Game.get_coin_balance(), 355, "The first click only asks to confirm")
+	assert_false(Store.is_owned("qb.jersey.retro"))
+	assert_eq(card._price.text, "Tap again to buy")
+	card._button.pressed.emit()
 	assert_eq(Game.get_coin_balance(), 55)
 	assert_eq(Store.get_equipped("qb", "jersey"), "qb.jersey.home", "Buying does not equip")
-	_locker.get_node("%Action").pressed.emit()
+	card._button.pressed.emit()
 	assert_eq(Store.get_equipped("qb", "jersey"), "qb.jersey.retro")
-	assert_true(card._action.disabled)
+	assert_string_contains(card._price.text, "Equipped")
 	assert_eq(_view.get_node("Field")._qb.jersey_color, Appearance.RETRO)
 	_locker.get_node("%BackButton").pressed.emit()
 	assert_false(_locker.visible)
@@ -91,9 +95,9 @@ func test_earn_buy_equip_next_drive_uses_the_purchased_jersey() -> void:
 func test_locked_and_unaffordable_items_explain_why_without_charging() -> void:
 	_finish_drive()
 	_open_store()
-	_locker._cards["qb.jersey.retro"]._action.pressed.emit()
+	_locker._cards["qb.jersey.retro"]._button.pressed.emit()
 	assert_string_contains(_locker.get_node("%Feedback").text, "230 more coins")
-	_locker._cards["qb.stadium.night"]._action.pressed.emit()
+	_locker._cards["qb.stadium.night"]._button.pressed.emit()
 	assert_string_contains(_locker.get_node("%Feedback").text, "30 QB stars")
 	assert_string_contains(_locker.get_node("%Feedback").text, "You have 3")
 	assert_eq(Game.get_coin_balance(), 70)
@@ -109,9 +113,9 @@ func test_store_filters_and_keys_preserve_the_completed_drive() -> void:
 	key.unicode = 83
 	_view._unhandled_input(key)
 	assert_true(_locker.visible)
-	_locker.get_node("%Filter").item_selected.emit(2)
+	_locker._filters["jersey"].pressed.emit()
 	var visible_cards: int = 0
-	for card: PanelContainer in _locker._cards.values():
+	for card: Control in _locker._cards.values():
 		if card.visible:
 			visible_cards += 1
 			assert_eq(card._item["slot"], "jersey")
@@ -204,3 +208,28 @@ func test_debug_store_shows_transactions_and_separate_mode_stars() -> void:
 	Economy.add_coins(100, "test_reward")
 	assert_string_contains(panel._wallet.text, "170 coins")
 	assert_string_contains(panel._result.text, "test_reward")
+
+
+func test_purchase_confirmation_resets_after_filter_changes_and_reopening() -> void:
+	_finish_drive()
+	Economy.add_coins(100, "test_fixture")
+	_open_store()
+	var card: Control = _locker._cards["qb.football.glow"]
+	card._button.pressed.emit()
+	assert_eq(Game.get_coin_balance(), 170)
+	assert_false(Store.is_owned("qb.football.glow"))
+	_locker._filters["jersey"].pressed.emit()
+	_locker._filters["football"].pressed.emit()
+	card._button.pressed.emit()
+	assert_eq(Game.get_coin_balance(), 170, "Changing category cancels confirmation")
+	_locker.close()
+	_open_store()
+	card._button.pressed.emit()
+	assert_eq(Game.get_coin_balance(), 170, "Reopening requires fresh confirmation")
+	card._button.pressed.emit()
+	assert_eq(Game.get_coin_balance(), 20)
+	assert_true(Store.is_owned("qb.football.glow"))
+	assert_eq(Store.get_equipped("qb", "football"), "qb.football.classic")
+	card._button.pressed.emit()
+	assert_eq(Store.get_equipped("qb", "football"), "qb.football.glow")
+	assert_eq(Game.get_coin_balance(), 20)
