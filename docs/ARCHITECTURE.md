@@ -149,10 +149,20 @@ sequenceDiagram
 3. Pick a direction from the tier's list. If `TrackerClient` is not connected, use `read_it` and emit `sign_it_unavailable` once per session.
 4. Apply the mode's `timer_scale` and the current rubber-band factor to `live_seconds`.
 
-M6 temporarily alternates Read it and Sign it, starting with Read it each session, instead of
-using the tier's direction list. Retries keep their direction. M7 replaces this temporary rule
-with the tier rules above. If a Sign it slot is unavailable it becomes Read it; reconnecting
-only enables future Sign it slots and never changes a challenge back in the middle of play.
+Directions come from the tier, with a seedable generator for mixed tiers. Retries keep their direction.
+If Sign it is unavailable it becomes Read it; reconnecting enables future Sign it slots only.
+The new-word cap can shorten an introductory level. Selection is without replacement: due review
+uses stochastic rounding of `review_share * actual_level_size`, then fills missing slots from
+eligible learning or due words. A new word becomes introduced when its study phase starts.
+
+Bubble durations and the audible trigger ratio come from `difficulty.json.presentation`.
+Fade begins at live start and reaches hidden after `fade_seconds`; flash hides after `flash_seconds`.
+The engine emits `bubble_style_changed(..., "hidden")` at the deadline. Pause freezes both schedules.
+An audible fires once at the configured fraction of elapsed live time. It uses a familiar eligible
+word not reserved or already shown in this level. If none exists, the twist is skipped. It clears
+accepted letters, re-arms the tracker and reveals the new bubble for its normal duration, without
+restarting the live timer. A retry keeps that new word and does not repeat the audible.
+Decoys remain deferred until reviewed sign media and a separate design pass.
 
 ### Tracker lifecycle and fallback
 
@@ -177,6 +187,10 @@ on fail:     box = 1
 due when:    session_count - last_seen_session >= due_every_sessions[box - 1]
 ```
 
+Word progress (`box`, `last_seen_session`, `seen`, `correct`) and the session counter stay in memory
+until M10. Each completed attempt updates learning and adaptation. Stars use only the final grade
+of each challenge slot, so retries can improve a level without increasing its denominator.
+
 ### Rubber-banding
 
 ```
@@ -185,6 +199,10 @@ after 2 fails in a row:          factor = min(factor * ease_factor, max_ease)
 after 3 fast successes in a row: factor = max(factor * harden_factor, max_harden)
 live_seconds = tier.live_seconds * mode.timer_scale * factor
 ```
+
+Keep the last `window` grades for diagnostics. Each adjustment consumes its run; a different grade
+breaks the run, and a slow success resets both. Changing the mode or group resets factor and history.
+The factor applies when a new challenge or retry is created, never midway through a live timer.
 
 ### Grading and points
 

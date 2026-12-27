@@ -1,12 +1,42 @@
 extends Node
 ## Tiers, level groups and rubber-banding.
 ##
-## Tier lookup since M2. Rubber-banding comes in M7. See docs/ARCHITECTURE.md, "Rubber-banding".
+## See docs/ARCHITECTURE.md, "Rubber-banding".
 ## Level ids look like "qb.group_1.4": mode, group id, then the 1-based level number in the group.
 
 ## A factor that leaves the live timer unchanged.
 const NEUTRAL_FACTOR: float = 1.0
 const LEVEL_ID_PARTS: int = 3
+
+var _factor: float = NEUTRAL_FACTOR
+var _recent: PackedStringArray = []
+var _fails: int = 0
+var _fasts: int = 0
+var _group: String = ""
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.randomize()
+
+
+## Makes mixed-direction selection repeatable for tests.
+func set_seed(value: int) -> void:
+	_rng.seed = value
+
+
+## Resets adaptation only when the level belongs to a different mode or group.
+func start_level(level_id: String) -> void:
+	var group: String = level_id.get_slice(".", 0) + "." + level_id.get_slice(".", 1)
+	if group != _group:
+		reset_group()
+		_group = group
+
+
+## Picks one of the directions allowed by the tier using the injectable generator.
+func direction_for(tier: Dictionary) -> String:
+	var directions: Array = tier["directions"]
+	return str(directions[_rng.randi_range(0, directions.size() - 1)])
 
 
 ## Level ids for [param mode], like "qb.group_1.1", in play order.
@@ -60,6 +90,8 @@ func challenges_for(tier: Dictionary) -> int:
 
 ## The bubble style for [param tier] in [param mode]. A null tier style means the mode default.
 func bubble_style_for(tier: Dictionary, mode: String) -> String:
+	if get_mode_settings(mode).get("keep_bubble", false):
+		return str(get_mode_settings(mode)["default_bubble"])
 	var style: Variant = tier.get("bubble_style")
 	if style == null:
 		return str(get_mode_settings(mode).get("default_bubble", ""))
@@ -78,19 +110,46 @@ func live_seconds_for(tier: Dictionary, mode: String) -> float:
 	return base * scale * get_factor()
 
 
-## Records a challenge grade ("fast", "slow" or "fail") for rubber-banding. TODO(M7)
-func record_result(_grade: String) -> void:
-	pass
+## Records a grade; each complete, non-overlapping run adjusts the next timer.
+func record_result(grade: String) -> void:
+	if grade not in ["fast", "slow", "fail"]:
+		return
+	var settings: Dictionary = Config.get_difficulty()["adaptive"]
+	_recent.append(grade)
+	while _recent.size() > int(settings["window"]):
+		_recent.remove_at(0)
+	_fails = _fails + 1 if grade == "fail" else 0
+	_fasts = _fasts + 1 if grade == "fast" else 0
+	var next: float = _factor
+	if _fails >= int(settings["fails_to_ease"]):
+		next = minf(_factor * float(settings["ease_factor"]), float(settings["max_ease"]))
+		_fails = 0
+	elif _fasts >= int(settings["fasts_to_harden"]):
+		next = maxf(_factor * float(settings["harden_factor"]), float(settings["max_harden"]))
+		_fasts = 0
+	if not is_equal_approx(next, _factor):
+		_factor = next
+		EventBus.difficulty_adjusted.emit("timer_factor", _factor)
 
 
-## Resets rubber-banding at the start of a group. TODO(M7)
+## Resets the factor and history for a new session or group.
 func reset_group() -> void:
-	pass
+	_factor = NEUTRAL_FACTOR
+	_recent.clear()
+	_fails = 0
+	_fasts = 0
+	_group = ""
+	EventBus.difficulty_adjusted.emit("timer_factor", _factor)
 
 
-## The current rubber-band factor applied to live seconds. TODO(M7)
+## The current rubber-band factor applied to live seconds.
 func get_factor() -> float:
-	return NEUTRAL_FACTOR
+	return _factor
+
+
+## A copy of the bounded grade history for diagnostics.
+func get_recent_results() -> PackedStringArray:
+	return _recent.duplicate()
 
 
 func _groups() -> Array:

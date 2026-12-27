@@ -58,6 +58,9 @@ const QB_FALL_DEGREES: float = 80.0
 const SHAKE_PIXELS: float = 8.0
 const SHAKE_STEP_SECONDS: float = 0.05
 const SHAKE_STEPS: int = 3
+const AUDIBLE_POINT: PackedVector2Array = [Vector2(12, -8), Vector2(48, -24), Vector2(58, -35)]
+const AUDIBLE_TURN_DEGREES: float = -18.0
+const AUDIBLE_TURN_SECONDS: float = 0.18
 
 # About 40 particles, one shot, so it stays light on integrated graphics.
 const CONFETTI_AMOUNT: int = 40
@@ -77,6 +80,9 @@ var _defenders: Array[Node2D] = []
 var _ball: Polygon2D
 var _confetti: CPUParticles2D
 var _tweens: Array[Tween] = []
+var _point: Line2D
+var _shout: Label
+var _audible_shown: bool = false
 
 
 func _ready() -> void:
@@ -85,6 +91,16 @@ func _ready() -> void:
 	for i: int in range(DEFENDER_STARTS.size()):
 		_defenders.append(_add_player(DEFENSE_COLOR, DEFENSE_TRIM, DEFENDER_NUMBERS[i]))
 	_qb = _add_player(OFFENSE_COLOR, OFFENSE_TRIM, QB_NUMBER)
+	_point = Line2D.new()
+	_point.points = AUDIBLE_POINT
+	_point.width = 6.0
+	_point.default_color = OFFENSE_TRIM
+	_qb.add_child(_point)
+	_shout = Label.new()
+	_shout.position = QB_SPOT + Vector2(70, -35)
+	_shout.add_theme_font_size_override("font_size", 28)
+	_shout.add_theme_color_override("font_color", Color(1, 0.9, 0.4))
+	add_child(_shout)
 	_ball = _make_ball()
 	add_child(_ball)
 	_confetti = _make_confetti()
@@ -117,6 +133,7 @@ func _draw() -> void:
 ## Everyone back to the line, the QB standing with the ball.
 func reset_formation() -> void:
 	_stop_tweens()
+	hide_audible()
 	position = Vector2.ZERO
 	_qb.position = QB_SPOT
 	_qb.rotation = 0.0
@@ -124,6 +141,36 @@ func reset_formation() -> void:
 	_ball.scale = Vector2.ONE
 	_ball.visible = true
 	set_rush(0.0)
+
+
+## Points downfield and displays the new call without requiring sound.
+func audible(word: String) -> void:
+	_audible_shown = true
+	_point.show()
+	_shout.text = "Audible! %s!" % word
+	_shout.show()
+	var turn: Tween = _new_tween()
+	turn.tween_property(_qb, "rotation_degrees", AUDIBLE_TURN_DEGREES, AUDIBLE_TURN_SECONDS)
+	turn.tween_property(_qb, "rotation_degrees", 0.0, AUDIBLE_TURN_SECONDS)
+
+
+## Removes the call when its bubble hides or the play ends.
+func hide_audible() -> void:
+	_audible_shown = false
+	_point.hide()
+	_shout.hide()
+
+
+## Freezes field animations and conceals the audible during a timeout.
+func set_paused(paused: bool) -> void:
+	_shout.visible = _audible_shown and not paused
+	_point.visible = _audible_shown and not paused
+	for tween: Tween in _tweens:
+		if tween.is_valid():
+			if paused:
+				tween.pause()
+			else:
+				tween.play()
 
 
 ## Moves the rush: 0.0 at the snap, 1.0 when the defense reaches the QB.

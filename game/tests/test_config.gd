@@ -64,3 +64,16 @@ func test_missing_content_folder_reports_every_file() -> void:
 	assert_false(config.load_from(NO_CONTENT))
 	assert_eq(config.get_load_errors().size(), FILES_IN_A_FULL_LOAD)
 	assert_push_error_count(FILES_IN_A_FULL_LOAD)
+
+
+func test_version_one_difficulty_migrates_without_changing_other_content_versions() -> void:
+	var config: Node = _new_config()
+	config.load_from(BAD_CONTENT)
+	assert_push_error_count(3)
+	assert_eq(config.get_difficulty()["version"], 2)
+	assert_false(config.get_difficulty()["modes"]["wizard"]["keep_bubble"])
+	assert_eq(
+		config.get_difficulty()["presentation"],
+		{"fade_seconds": 2.5, "flash_seconds": 0.8, "audible_at_ratio": 0.5}
+	)
+	assert_eq(Config.get_scoring()["version"], 1.0)

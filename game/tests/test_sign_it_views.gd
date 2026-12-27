@@ -12,6 +12,10 @@ var _original_tracker: Node
 
 
 func before_each() -> void:
+	WordBank.reset_progress()
+	for pack: Dictionary in Config.get_word_packs():
+		for entry: Dictionary in pack["words"]:
+			WordBank.introduce(entry["id"])
 	Clock.set_fake_time(100.0)
 	WordBank.set_seed(7)
 	_tracker = FakeTracker.new()
@@ -45,7 +49,8 @@ func _mount(scene: PackedScene) -> void:
 func _sign_play() -> void:
 	Game.skip_study()
 	Game.give_up()
-	Game.next_challenge()
+	Game.start_level("qb.group_2.3")
+	ChallengeManager.get_challenge()["live_seconds"] = 12.0
 	Game.skip_study()
 
 
@@ -106,7 +111,7 @@ func test_debug_skin_shows_word_for_signing_and_cards_after_fallback() -> void:
 func test_fallback_replaces_bubble_contents_without_resetting_fade() -> void:
 	_mount(BubbleScene)
 	_view.show_word("CAT")
-	_view.set_style("fade")
+	_view.set_style("fade", 2.5)
 	_view.modulate.a = 0.4
 	var fade: Tween = _view._tween
 	_view.replace_with_signs("CAT")
@@ -125,3 +130,105 @@ func test_game_end_session_clears_a_live_challenge_without_awarding_a_result() -
 	assert_signal_emitted_with_parameters(EventBus, "session_ended", ["quit"])
 	assert_signal_not_emitted(EventBus, "challenge_failed")
 	assert_signal_not_emitted(EventBus, "challenge_succeeded")
+
+
+func test_qb_boss_intro_hud_and_stars_follow_the_selected_level() -> void:
+	_mount(QbScene)
+	Game.skip_study()
+	Game.give_up()
+	Game.start_level("qb.group_2.4")
+	assert_eq(_view.get_node("%HuddleView/PlayCard/Rows/Header").text, "Two-minute drill!")
+	assert_string_contains(_view.get_node("%Hud/DriveLabel").text, "Group 2    Drive 4")
+	assert_string_contains(_view.get_node("%Hud/DriveLabel").text, "Play 1 of 6")
+	for _i: int in range(6):
+		Game.skip_study()
+		Game.give_up()
+		Game.next_challenge()
+	assert_string_contains(_view.get_node("%OutcomeView").get_node("%Detail").text, "1 / 3 stars")
+	_view._on_next_drive_pressed()
+	assert_eq(Game.get_debug_state()["level_id"], "qb.group_3.1")
+	assert_eq(
+		_view.get_node("%HuddleView/PlayCard/Rows/Header").text, "PLAY CALL: remember this word"
+	)
+
+
+func test_qb_audible_replaces_slots_shouts_and_hides_on_the_engine_deadline() -> void:
+	_mount(QbScene)
+	Game.skip_study()
+	Game.give_up()
+	Game.start_level("qb.group_4.3")
+	Game.skip_study()
+	var original: String = ChallengeManager.get_challenge()["word"]
+	if ChallengeManager.get_challenge()["direction"] == "sign_it":
+		ChallengeManager.on_signed_letter(original[0])
+	else:
+		Game.submit_typed_letter(original[0])
+	Clock.advance(4.5)
+	ChallengeManager.tick()
+	var changed: String = ChallengeManager.get_challenge()["word"]
+	var field: Node2D = _view.get_node("Field")
+	assert_ne(changed, original)
+	assert_string_contains(field._shout.text, changed)
+	assert_true(field._point.visible)
+	for slot: Label in _view.get_node("%LetterSlots").get_children():
+		assert_eq(slot.text, "")
+	assert_eq(_view.get_node("%PocketTimer").value, 0.5)
+	Game.set_paused(true)
+	assert_false(field._shout.visible)
+	Clock.advance(50.0)
+	ChallengeManager.tick()
+	Game.set_paused(false)
+	assert_true(field._shout.visible)
+	Clock.advance(0.81)
+	ChallengeManager.tick()
+	assert_false(field._shout.visible)
+	assert_false(_view.get_node("%MemoryBubble").visible)
+
+
+func test_debug_f10_overlay_and_level_picker_cover_all_sixteen_levels() -> void:
+	_mount(DebugScene)
+	assert_eq(_view.get_node("%LevelPicker").max_value, 16.0)
+	Game.start_session("qb")
+	Game.start_level("qb.group_4.2")
+	var key: InputEventKey = InputEventKey.new()
+	key.keycode = KEY_F10
+	key.pressed = true
+	_view._unhandled_input(key)
+	assert_true(_view.get_node("%ProgressionPanel").visible)
+	var text: String = _view.get_node("%ProgressionText").text
+	assert_string_contains(text, "Tier: t14")
+	assert_string_contains(text, "Live timer: 9.00 s")
+	assert_string_contains(text, "Next timer factor: 1.00")
+	assert_string_contains(text, "starter.blue: 1")
+	_view._unhandled_input(key)
+	assert_false(_view.get_node("%ProgressionPanel").visible)
+
+
+func test_debug_fallback_does_not_reveal_a_flash_that_already_expired() -> void:
+	_mount(DebugScene)
+	Game.start_session("qb")
+	Game.start_level("qb.group_4.2")
+	ChallengeManager.get_challenge()["direction"] = "sign_it"
+	Game.skip_study()
+	Clock.advance(0.81)
+	ChallengeManager.tick()
+	_tracker.status = "disconnected"
+	ChallengeManager.tick()
+	assert_false(_view.get_node("%Cards").visible)
+	assert_false(_view.get_node("%WordLabel").visible)
+
+
+func test_qb_navigates_the_whole_season_through_next_drive() -> void:
+	_mount(QbScene)
+	var levels: PackedStringArray = Game.get_level_ids("qb")
+	for i: int in range(levels.size()):
+		assert_eq(Game.get_debug_state()["level_id"], levels[i])
+		var size: int = ChallengeManager.get_challenge()["level_size"]
+		for _play: int in range(size):
+			Game.skip_study()
+			Game.give_up()
+			Game.next_challenge()
+		if i < levels.size() - 1:
+			_view._on_next_drive_pressed()
+	assert_eq(ChallengeManager.get_state(), "level_done")
+	assert_false(_view.get_node("%OutcomeView").get_node("%NextDriveButton").visible)
