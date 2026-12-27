@@ -38,7 +38,10 @@ func _ready() -> void:
 
 
 ## Shows the huddle for [param word]. [param seconds] is the study time, 0 for untimed.
-func show_huddle(word: String, seconds: float) -> void:
+func show_huddle(word: String, seconds: float, boss_intro: bool = false) -> void:
+	$PlayCard/Rows/Header.text = (
+		"Two-minute drill!" if boss_intro else "PLAY CALL: remember this word"
+	)
 	_call_label.text = PlayCall.build(word)
 	_word_label.text = word
 	for card: Node in _signs.get_children():

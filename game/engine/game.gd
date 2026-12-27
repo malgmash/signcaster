@@ -25,6 +25,16 @@ func start_level(level_id: String) -> void:
 	ChallengeManager.start_level(level_id)
 
 
+## All configured levels for a mode, in play order.
+func get_level_ids(mode: String) -> PackedStringArray:
+	return Difficulty.get_level_ids(mode)
+
+
+## Current tier, timer, adaptation and word boxes for the debug overlay.
+func get_debug_state() -> Dictionary:
+	return ChallengeManager.get_debug_state()
+
+
 ## Read it input: one typed letter.
 func submit_typed_letter(letter: String) -> void:
 	ChallengeManager.submit_typed_letter(letter)

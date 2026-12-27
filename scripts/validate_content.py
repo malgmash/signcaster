@@ -204,7 +204,9 @@ def validate_difficulty(rep: Report) -> set[str]:
     if cfg is None:
         return set()
     check_version(cfg, where, rep)
-    if not require(cfg, ["challenges_per_level", "modes", "tiers", "groups", "adaptive", "review"], where, rep):
+    if cfg.get("version") != 2:
+        rep.error(where, "difficulty config must use version 2")
+    if not require(cfg, ["challenges_per_level", "modes", "tiers", "groups", "adaptive", "review", "presentation"], where, rep):
         return set()
     number(cfg, "challenges_per_level", where, rep, 1, 20)
     for mode in SLOTS:
@@ -218,6 +220,8 @@ def validate_difficulty(rep: Report) -> set[str]:
         number(m, "max_new_words_per_level", m_where, rep, 0, 10)
         if m.get("default_bubble") not in BUBBLE_STYLES:
             rep.error(m_where, f"default_bubble must be one of {sorted(BUBBLE_STYLES)}")
+        if not isinstance(m.get("keep_bubble"), bool):
+            rep.error(m_where, "keep_bubble must be true or false")
     tier_ids: set[str] = set()
     for i, tier in enumerate(cfg["tiers"]):
         t_where = f"{where} tiers[{i}]"
@@ -266,6 +270,26 @@ def validate_difficulty(rep: Report) -> set[str]:
     due = r.get("due_every_sessions")
     if not isinstance(due, list) or (boxes is not None and len(due) != boxes):
         rep.error(r_where, "due_every_sessions must have one entry per box")
+    elif any(type(interval) is not int or interval < 1 for interval in due):
+        rep.error(r_where, "due_every_sessions entries must be positive whole numbers")
+    for settings, keys, label in [
+        (cfg, ["challenges_per_level"], where),
+        (a, ["window", "fails_to_ease", "fasts_to_harden"], a_where),
+        (r, ["boxes"], r_where),
+        *[(m, ["max_new_words_per_level"], f"{where} modes.{mode}")
+          for mode, m in cfg["modes"].items()],
+        *[(tier, ["challenges"], f"{where} tier {tier.get('id')}")
+          for tier in cfg["tiers"] if "challenges" in tier],
+    ]:
+        for key in keys:
+            if type(settings.get(key)) is not int:
+                rep.error(label, f"{key} must be a whole number")
+    p = cfg["presentation"]
+    for key in ("fade_seconds", "flash_seconds"):
+        number(p, key, f"{where} presentation", rep, 0.1, 10)
+    ratio = number(p, "audible_at_ratio", f"{where} presentation", rep, 0, 1)
+    if ratio in (0, 1):
+        rep.error(where, "audible_at_ratio must be strictly between 0 and 1")
     return group_ids
 
 

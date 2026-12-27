@@ -15,6 +15,8 @@ jobs:
           python-version: "3.11"
       - name: Validate content JSON
         run: python scripts/validate_content.py
+      - name: Content validator regression tests
+        run: python -m unittest discover -s scripts -p test_validate_content.py
       - name: Agent skills are in sync
         run: python scripts/sync_skills.py --check
       - name: Engine does not reference skins or ui

@@ -69,9 +69,9 @@ func is_offering_retry() -> bool:
 
 
 ## The drive is over. [param has_next_drive] shows the Next drive button.
-func show_drive_done(points: int, has_next_drive: bool) -> void:
+func show_drive_done(points: int, has_next_drive: bool, stars: int) -> void:
 	_show(DRIVE_BANNER, FAST_COLOR)
-	_detail.text = "%d points this drive" % points
+	_detail.text = "%d / 3 stars    %d points this drive" % [stars, points]
 	_next_drive.visible = has_next_drive
 	_menu.visible = true
 

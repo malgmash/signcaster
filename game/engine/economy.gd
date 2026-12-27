@@ -1,7 +1,7 @@
 extends Node
 ## Coins, stars and bonuses. One wallet shared by both modes.
 ##
-## Stub until M8. See docs/GAME_DESIGN.md, "Rewards and store" and "Stars per level".
+## Stars are implemented; coins remain for M8. See docs/GAME_DESIGN.md.
 
 
 ## The current coin balance. TODO(M8)
@@ -24,6 +24,13 @@ func spend(_amount: int, _reason: String) -> bool:
 	return false
 
 
-## Stars (1 to 3) for a finished level from its results. TODO(M8)
-func stars_for(_successes: int, _fasts: int, _total: int) -> int:
-	return 0
+## Stars for a finished level; an empty level earns none.
+func stars_for(successes: int, fasts: int, total: int) -> int:
+	if total <= 0:
+		return 0
+	var rules: Dictionary = Config.get_scoring()["stars"]
+	if successes == total and float(fasts) / total >= float(rules["three_star_fast_rate"]):
+		return 3
+	if float(successes) / total >= float(rules["two_star_success_rate"]):
+		return 2
+	return 1

@@ -6,8 +6,6 @@ extends Control
 
 const SignCardScene: PackedScene = preload("res://ui/sign_card.tscn")
 const MENU_SCENE: String = "res://skins/menu/main_menu.tscn"
-## The debug skin only plays the first group for now. Real skins get level ids from the menu.
-const LEVEL_ID_FORMAT: String = "%s.group_1.%d"
 const READ_IT: String = "read_it"
 const HIDDEN_LETTER: String = "?"
 const EMPTY_SLOT: String = "_"
@@ -23,6 +21,7 @@ var _tracker_status: String = "disconnected"
 var _tracker_last: String = "none"
 var _tracker_detail: String = ""
 var _live: bool = false
+var _bubble_hidden: bool = false
 
 @onready var _mode_picker: OptionButton = %ModePicker
 @onready var _level_picker: SpinBox = %LevelPicker
@@ -45,6 +44,8 @@ func _ready() -> void:
 	%RetryButton.pressed.connect(Game.retry)
 	%NextButton.pressed.connect(Game.next_challenge)
 	_pause_button.toggled.connect(Game.set_paused)
+	_mode_picker.item_selected.connect(_on_mode_selected)
+	_on_mode_selected(0)
 	_connect_engine()
 	# The tracker may have connected while the menu was open, so ask instead of assuming.
 	_tracker_status = Game.get_tracker_status()
@@ -61,6 +62,9 @@ func _connect_engine() -> void:
 		EventBus.study_started: _on_study_started,
 		EventBus.live_started: _on_live_started,
 		EventBus.timer_ticked: _on_timer_ticked,
+		EventBus.bubble_style_changed: _on_bubble_style_changed,
+		EventBus.word_changed: _on_word_changed,
+		EventBus.difficulty_adjusted: _on_difficulty_adjusted,
 		EventBus.letter_accepted: _on_letter_accepted,
 		EventBus.letter_rejected: _on_letter_rejected,
 		EventBus.letter_removed: _on_letter_removed,
@@ -94,6 +98,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key.keycode == KEY_F9:
 		Game.end_session("quit")
 		get_tree().change_scene_to_file(MENU_SCENE)
+	elif key.keycode == KEY_F10:
+		%ProgressionPanel.visible = not %ProgressionPanel.visible
+		_refresh_progression()
 	elif key.keycode == KEY_BACKSPACE:
 		Game.delete_typed_letter()
 	elif typed.length() == 1 and typed >= "A" and typed <= "Z":
@@ -107,9 +114,15 @@ func _on_start_pressed() -> void:
 	var mode: String = _mode_picker.get_item_text(_mode_picker.selected)
 	if mode != _session_mode:
 		Game.start_session(mode)
-	Game.start_level(LEVEL_ID_FORMAT % [mode, int(_level_picker.value)])
+	var levels: PackedStringArray = Game.get_level_ids(mode)
+	Game.start_level(levels[int(_level_picker.value) - 1])
 	# The level SpinBox keeps keyboard focus after a click, which would swallow typed letters.
 	get_viewport().gui_release_focus()
+
+
+func _on_mode_selected(_index: int) -> void:
+	var mode: String = _mode_picker.get_item_text(_mode_picker.selected)
+	_level_picker.max_value = Game.get_level_ids(mode).size()
 
 
 # Engine signals
@@ -130,7 +143,7 @@ func _on_level_started(level_id: String, level_index: int, is_boss: bool) -> voi
 func _on_level_completed(level_id: String, stars: int, coins: int, _perfect: bool) -> void:
 	_set_state("level done")
 	_result_label.text = (
-		"Level %s done. Stars %d, coins %d (both come in M8)." % [level_id, stars, coins]
+		"Level %s done. Stars %d, coins %d (coins come in M8)." % [level_id, stars, coins]
 	)
 
 
@@ -154,6 +167,8 @@ func _on_challenge_created(challenge: Dictionary) -> void:
 
 func _on_study_started(_challenge_id: String, seconds: float) -> void:
 	_live = false
+	_bubble_hidden = false
+	_word_label.show()
 	_cards.show()
 	_typed = ""
 	_set_state("study (untimed, press Skip study)" if seconds == 0.0 else "study")
@@ -164,20 +179,47 @@ func _on_study_started(_challenge_id: String, seconds: float) -> void:
 	_time_label.text = (
 		"Study: %s" % ("as long as you like" if seconds == 0.0 else "%.0f s" % seconds)
 	)
+	_refresh_progression()
 
 
 func _on_live_started(_challenge_id: String, seconds: float, bubble_style: String) -> void:
 	_live = true
+	_bubble_hidden = false
 	_cards.visible = _challenge["direction"] == READ_IT
 	_set_state("live, bubble %s" % bubble_style)
 	if _challenge["direction"] == READ_IT:
 		_word_label.text = HIDDEN_LETTER.repeat(str(_challenge["word"]).length())
 	_time_label.text = "Time left: %.1f s" % seconds
+	_refresh_progression()
 
 
 func _on_timer_ticked(_challenge_id: String, remaining_ratio: float) -> void:
 	_time_bar.value = remaining_ratio
 	_time_label.text = "Time left: %.1f s" % (remaining_ratio * float(_challenge["live_seconds"]))
+	_refresh_progression()
+
+
+func _on_bubble_style_changed(_challenge_id: String, style: String) -> void:
+	_bubble_hidden = style == "hidden"
+	_refresh_target_visibility()
+	_show_event("Bubble: " + style)
+
+
+func _on_word_changed(_challenge_id: String, new_word: String) -> void:
+	_challenge["word"] = new_word
+	_typed = ""
+	_build_cards()
+	_refresh_typed()
+	_word_label.text = (
+		HIDDEN_LETTER.repeat(new_word.length()) if _challenge["direction"] == READ_IT else new_word
+	)
+	_bubble_hidden = false
+	_refresh_target_visibility()
+	_show_event("Audible: new target, same clock")
+
+
+func _on_difficulty_adjusted(_knob: String, _value: float) -> void:
+	_refresh_progression()
 
 
 func _on_letter_accepted(_challenge_id: String, letter: String, _index: int) -> void:
@@ -198,6 +240,8 @@ func _on_letter_removed(_challenge_id: String, index: int) -> void:
 
 func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
 	_live = false
+	_word_label.show()
+	_refresh_progression()
 	_set_state("succeeded, press Next")
 	_word_label.text = _challenge["word"]
 	_result_label.text = (
@@ -213,6 +257,8 @@ func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
 
 func _on_challenge_failed(_challenge_id: String, reason: String, correct: int, total: int) -> void:
 	_live = false
+	_word_label.show()
+	_refresh_progression()
 	_set_state("failed")
 	_word_label.text = _challenge["word"]
 	_result_label.text = "Failed (%s), %d of %d letters." % [reason, correct, total]
@@ -226,6 +272,8 @@ func _on_paused_changed(paused: bool) -> void:
 	_pause_button.set_pressed_no_signal(paused)
 	_pause_button.text = "Resume" if paused else "Pause"
 	_refresh_state_label(paused)
+	if _live:
+		_refresh_target_visibility()
 
 
 func _on_tracker_status_changed(status: String) -> void:
@@ -252,8 +300,36 @@ func _on_challenge_direction_changed(challenge_id: String, direction: String) ->
 	_refresh_direction()
 	_on_sign_it_unavailable("disconnected")
 	if _live:
-		_cards.show()
+		_refresh_target_visibility()
 		_word_label.text = HIDDEN_LETTER.repeat(str(_challenge["word"]).length())
+
+
+func _refresh_target_visibility() -> void:
+	var shown: bool = not _bubble_hidden and not _pause_button.button_pressed
+	_cards.visible = shown and _challenge.get("direction") == READ_IT
+	_word_label.visible = shown
+
+
+func _refresh_progression() -> void:
+	if not %ProgressionPanel.visible:
+		return
+	var state: Dictionary = Game.get_debug_state()
+	var progress: Dictionary = state["progress"]
+	var lines: PackedStringArray = [
+		"PROGRESSION (F10)",
+		"Level: %s" % state["level_id"],
+		"Tier: %s" % state["tier_id"],
+		"Live timer: %.2f s" % state["live_seconds"],
+		"Next timer factor: %.2f" % state["factor"],
+		"Session: %d" % progress["session_count"],
+		"Word boxes:",
+	]
+	var words: Dictionary = progress["words"]
+	var ids: Array = words.keys()
+	ids.sort()
+	for word_id: String in ids:
+		lines.append("%s: %d" % [word_id, words[word_id]["box"]])
+	%ProgressionText.text = "\n".join(lines)
 
 
 func _on_sign_it_unavailable(_reason: String) -> void:

@@ -5,7 +5,7 @@
   "combo_step": 0.1,
   "combo_cap": 2.0,
   "stars": {
-    "two_star_success_rate": 0.8,
+    "two_star_success_rate": 0.75,
     "three_star_fast_rate": 0.5
   }
 }
