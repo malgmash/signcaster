@@ -41,12 +41,12 @@ Rules:
 
 | Signal | Arguments | Emitted when |
 | --- | --- | --- |
-| `coins_changed` | `balance: int, delta: int, reason: String` | A positive reward or successful spend; reasons: `challenge_fast`, `challenge_slow`, `perfect_level`, or `purchase:<item_id>`. Loading state emits no rewards |
+| `coins_changed` | `balance: int, delta: int, reason: String` | A positive reward or successful spend; reasons: `challenge_fast`, `challenge_slow`, `perfect_level`, `daily_challenge`, or `purchase:<item_id>`. Loading state emits no rewards |
 | `stars_changed` | `level_id: String, stars: int` | A level's best star count goes up |
 | `item_purchased` | `item_id: String` | Purchase succeeded |
 | `purchase_failed` | `item_id: String, reason: String` | `"not_enough_coins"`, `"locked"`, `"already_owned"`. Unknown item ids are unavailable and return `"locked"` |
 | `item_equipped` | `slot: String, item_id: String` | Player equips an item |
-| `streak_updated` | `days: int, freezes: int` | Daily challenge streak changes |
+| `streak_updated` | `days: int, freezes: int` | A daily completion changes the shared streak; fields are updated before its coin bonus and level_completed |
 
 ## Tracker and system
 
@@ -116,6 +116,10 @@ the streak. Result displays should keep the applied multiplier distinct from the
 | `next_challenge() -> void` | The skin is done showing the result: go to the next challenge, or finish the level |
 | `set_paused(paused: bool) -> void` | Pause or resume |
 | `get_tracker_status() -> String` | The tracker status right now (`"connected"`, `"no_hand"` or `"disconnected"`). Read it once when a skin opens, then follow `tracker_status_changed` |
+| `get_daily_state(mode: String) -> Dictionary` | Detached daily status: date, days, freezes, bonus, available, completed, clock_earlier, active and active_date. Reading never starts play |
+| `request_daily(mode: String) -> bool` | Queues daily entry without starting a session; false if already claimed or date is earlier than the last claim |
+| `start_daily(mode: String) -> bool` | Destination skin starts its session and connects signals first, then consumes the request. True if a daily started; false means use normal level entry |
+| `set_debug_date(date: String) -> bool` | Debug builds only, outside study/live: set YYYY-MM-DD or empty for system date. False rejects invalid dates or active play. Does not change timer time |
 | `get_save_status() -> Dictionary` | Detached save status: loaded, read_only, write_failed, message and absolute path. Startup messages remain available to screens opened later |
 | `get_settings() -> Dictionary` | Detached saved settings. Controls and applying accessibility/audio settings arrive in M11 |
 | `set_settings(changes: Dictionary) -> void` | Updates known settings and queues a safe save. A live challenge defers the write until level completion or quit |
@@ -125,3 +129,13 @@ the streak. Result displays should keep the applied multiplier distinct from the
 | `equip_item(item_id: String) -> void` | Equip an owned cosmetic. Invalid, unowned or already-equipped requests do nothing |
 
 Signed letters do not go through `Game`. The `TrackerClient` autoload feeds them to `ChallengeManager` directly.
+
+## Daily levels
+
+Daily levels reuse challenge and level signals. Their ids are `<mode>.daily.YYYY-MM-DD`,
+`level_index` is -1 and `is_boss` is false. `level_completed` includes the daily coin bonus
+alongside ordinary challenge/perfect bonuses. Daily result stars are presentation only and
+never enter progression totals or unlocks. A day is claimed on completion, even after misses.
+Quitting before completion does not claim the day. The daily retains its starting date across
+midnight; the menu can offer the next date afterward. Dates at or before the last completed
+date cannot claim again, including after a clock/timezone change or restart.

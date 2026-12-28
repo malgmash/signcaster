@@ -107,6 +107,12 @@ Progress stays in memory until saves arrive in M10. Wizard mode always keeps the
 - Items are cosmetic only: helmets, jerseys, cleats, stadiums, celebration dances, robes, wands, hats, spell colors, pets.
 - New word packs unlock as "playbooks" (QB) or "spellbooks" (Wizard).
 - Daily challenge: one short level per day, with a streak counter. A streak freeze is earned by playing, never bought.
+  One completion and bonus are shared across modes for each local start date. Due review
+  words take priority, followed by familiar/starter words under existing new-word caps.
+  Finishing counts even with misses; daily stars do not add progression unlock stars.
+  Consecutive days grow the streak. A freeze covers exactly one missed day; longer gaps
+  restart the counter without taking coins or items. The starting date stays fixed across
+  midnight. Moving the clock backward does not make an already claimed date available.
 - Friends leaderboard is QB mode only and comes after v1.
 
 ## Kids rules (Wizard mode)
