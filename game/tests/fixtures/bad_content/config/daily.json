@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "challenges": 3,
+  "base_level": {"qb": "qb.group_1.1", "wizard": "wizard.group_1.1"}
+}

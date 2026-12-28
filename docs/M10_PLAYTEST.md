@@ -44,4 +44,22 @@ Automated save tests use temporary folders and injected file failures.
 
 ## Daily challenge and streaks
 
-The second approved M10 pass adds daily entry, date controls and streak playtest steps here.
+1. On mode selection, choose **QB Daily** or **Wizard Daily**. Check the date label in the
+   game HUD. On a fresh profile, QB has three plays and Wizard has two waves.
+2. Finish the daily with fast correct answers. A fresh Wizard daily pays 75 coins (55 ordinary
+   rewards plus the 20-coin daily bonus); QB pays 90. The result says DAILY COMPLETE.
+3. Return to the menu. Both daily buttons say complete, the shared streak is one day, and
+   ordinary progression stars did not increase. Restart and check those values again.
+4. Press F9 for the debug skin. Finish/leave active play before changing dates. Enter tomorrow
+   as YYYY-MM-DD and click **Set test date**. Play the daily: the streak becomes two.
+5. Continue on consecutive dates to seven days. One freeze is earned. Skip exactly one date
+   and complete the next: one freeze is consumed and the streak continues by one played day.
+6. Skip two dates: the streak restarts at one. Coins, items and unused freezes remain.
+7. Set the date back to a claimed day. The menu must not offer another bonus. Use **System
+   date** when finished. A fake date is not saved; its earned progress is, so use a backup
+   test profile if advancing far into the future.
+8. To test midnight automatically, inject a new calendar instant after daily entry. Its
+   completion belongs to its starting day and the new day's daily remains available.
+
+The debug date controls are unavailable in release builds. Both modes remain playable
+without a webcam. Sign cards are still placeholders pending reviewed ASL media.

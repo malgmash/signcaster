@@ -94,5 +94,54 @@ class StoreValidationTests(unittest.TestCase):
         self.assertTrue(any("catalog's mode" in e for e in self.errors()))
 
 
+class DailyValidationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = validator.CONTENT / "config"
+        self.daily = json.loads((folder / "daily.json").read_text(encoding="utf-8"))
+        self.difficulty = json.loads((folder / "difficulty.json").read_text(encoding="utf-8"))
+
+    def errors(self, daily: object) -> list[str]:
+        report = validator.Report()
+        with patch.object(validator, "load", side_effect=[daily, self.difficulty]):
+            validator.validate_daily(report)
+        return report.errors
+
+    def test_shipped_daily_is_valid(self) -> None:
+        self.assertEqual(self.errors(self.daily), [])
+
+    def test_daily_count_and_version_must_be_valid_integers(self) -> None:
+        for count in [0, -1, True, 2.5, 13]:
+            with self.subTest(count=count):
+                daily = copy.deepcopy(self.daily)
+                daily["challenges"] = count
+                self.assertTrue(self.errors(daily))
+        self.daily["version"] = True
+        self.assertTrue(self.errors(self.daily))
+
+    def test_daily_base_cannot_be_missing_cross_mode_or_boss(self) -> None:
+        for base in ["qb.group_9.1", "wizard.group_1.1", "qb.group_1.4", None]:
+            with self.subTest(base=base):
+                self.daily["base_level"]["qb"] = base
+                self.assertTrue(self.errors(self.daily))
+
+    def test_daily_root_and_base_types_are_checked(self) -> None:
+        for daily in [None, [], {"version": 1, "challenges": 3, "base_level": []}]:
+            self.assertTrue(self.errors(daily))
+
+    def test_freeze_interval_cannot_be_zero_or_fractional(self) -> None:
+        original = validator.load
+        economy = json.loads((validator.CONTENT / "config/economy.json").read_text(encoding="utf-8"))
+        for invalid in [0, -1, True, 1.5]:
+            economy["streak_freeze_every_days"] = invalid
+            report = validator.Report()
+
+            def patched_load(path, rep):
+                return economy if path.name == "economy.json" else original(path, rep)
+
+            with patch.object(validator, "load", side_effect=patched_load):
+                validator.validate_simple_config(report)
+            self.assertTrue(report.errors)
+
+
 if __name__ == "__main__":
     unittest.main()

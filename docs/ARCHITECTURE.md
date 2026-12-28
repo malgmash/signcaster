@@ -54,7 +54,8 @@ game/
     difficulty.gd         tiers, groups, rubber-banding
     economy.gd            coins, stars, bonuses
     store.gd              catalogs, purchases, equipped items
-    save_system.gd        load, migrate, atomic save
+    save_system.gd        load, migrate, recoverable save
+    daily_challenge.gd    dated word selection, daily claims and streaks
     tracker_client.gd     UDP client for the tracker protocol
     clock.gd              wraps time so tests can control it
     game.gd               facade with the public API skins may call
@@ -82,8 +83,9 @@ Order matters because later autoloads use earlier ones in `_ready()`:
 7. `Economy`
 8. `Store`
 9. `TrackerClient`
-10. `ChallengeManager`
-11. `Game`
+10. `DailyChallenge`
+11. `ChallengeManager`
+12. `Game`
 
 ### Dependency rules
 
@@ -362,6 +364,20 @@ replacement. See DATA_FORMATS.md for transaction recovery and M10_PLAYTEST.md fo
 Godot's Windows rename removes an existing destination before moving the source, so the
 transaction always moves the previous save aside first. No addon or subprocess is needed.
 See [Godot's Windows implementation](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/windows/dir_access_windows.cpp#L288).
+
+## Daily challenge and calendar
+
+Clock's calendar date is separate from its monotonic timer. Tests inject a UTC instant and
+an offset; ordinary play reads the device's local date. Date differences use Gregorian
+calendar-day indices, so daylight-saving transitions do not become missed or duplicate days.
+
+DailyChallenge owns prepared word ids, the latest claimed date and shared streak/freezes.
+Game queues menu requests without starting a session. Once a destination skin has connected
+its signals and started its session, it consumes that request and runs the daily through
+ChallengeManager's existing lifecycle. The configured beginner tier supplies gameplay rules.
+Completion updates the claim/streak, pays the daily bonus, then emits level_completed;
+Profile persists the reward and claim together. This prevents reloads from paying twice.
+Daily result stars never enter Economy's normal level records. See EVENTS.md and DATA_FORMATS.md.
 
 ## Performance budgets
 

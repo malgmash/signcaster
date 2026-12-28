@@ -75,3 +75,8 @@ func _draw_dots() -> void:
 		dot.add_theme_stylebox_override("normal", Style.box(fill, 12, border))
 		dot.add_theme_color_override("font_color", Color("06210f") if completed else Color.WHITE)
 		$Dots.add_child(dot)
+
+
+func set_daily(date: String) -> void:
+	$ModeLabel.text = "WIZARD / DAILY " + date
+	$PathLabel.text = "Wave %d of %d" % [_play + 1, _grades.size()]

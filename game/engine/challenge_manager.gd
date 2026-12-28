@@ -27,6 +27,8 @@ const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 var _state: String = STATE_IDLE
 var _mode: String = ""
 var _level_id: String = ""
+var _level_tier: Dictionary = {}
+var _daily_date: String = ""
 var _level_words: Array[Dictionary] = []
 var _word_index: int = -1
 var _challenge: Dictionary = {}
@@ -67,6 +69,9 @@ func start_session(mode: String) -> void:
 	_mode = mode
 	_challenges_made = 0
 	_level_id = ""
+	_level_tier = {}
+	_daily_date = ""
+	DailyChallenge.cancel_active()
 	_state = STATE_IDLE
 	_challenge = {}
 	_typed = ""
@@ -87,6 +92,9 @@ func end_session(reason: String) -> void:
 	_state = STATE_IDLE
 	_mode = ""
 	_level_id = ""
+	_level_tier = {}
+	_daily_date = ""
+	DailyChallenge.cancel_active()
 	_level_words.clear()
 	_challenge = {}
 	_typed = ""
@@ -108,16 +116,39 @@ func start_level(level_id: String) -> void:
 	if tier.is_empty() or level_id.get_slice(".", 0) != _mode:
 		push_error("ChallengeManager: '%s' is not a %s level" % [level_id, _mode])
 		return
-	_level_words = WordBank.pick_words(tier, _mode, Difficulty.challenges_for(tier))
-	if _level_words.is_empty():
+	var words: Array[Dictionary] = WordBank.pick_words(tier, _mode, Difficulty.challenges_for(tier))
+	_daily_date = ""
+	_begin_level(level_id, tier, words)
+
+
+## Starts the prepared daily through the same challenge lifecycle and beginner rules.
+func start_daily(definition: Dictionary) -> bool:
+	if _mode.is_empty() or _state in [STATE_STUDY, STATE_LIVE] or definition.is_empty():
+		return false
+	var id: String = definition.get("id", "")
+	if id.get_slice(".", 0) != _mode:
+		return false
+	_daily_date = definition["date"]
+	var words: Array[Dictionary] = []
+	words.assign(definition["words"])
+	_begin_level(id, definition["tier"], words)
+	return _state == STATE_STUDY
+
+
+func _begin_level(level_id: String, tier: Dictionary, words: Array[Dictionary]) -> void:
+	if words.is_empty():
 		push_error("ChallengeManager: no words fit level '%s'" % level_id)
 		return
+	_level_words = words
+	_level_tier = tier.duplicate(true)
 	_level_id = level_id
 	Difficulty.start_level(level_id)
 	_level_results.clear()
 	_level_coins = 0
 	_level_points = 0
-	Economy.record_reached(level_id)
+	if _daily_date.is_empty():
+		DailyChallenge.cancel_active()
+		Economy.record_reached(level_id)
 	_used_words.clear()
 	for entry: Dictionary in _level_words:
 		_used_words.append(entry["id"])
@@ -196,9 +227,7 @@ func give_up() -> void:
 func retry() -> void:
 	if _state == STATE_RETRY_OFFERED:
 		# The same target gets the current assistance; an already fired audible is not repeated.
-		_challenge["live_seconds"] = Difficulty.live_seconds_for(
-			Difficulty.get_tier(_level_id), _mode
-		)
+		_challenge["live_seconds"] = Difficulty.live_seconds_for(_level_tier, _mode)
 		_start_study()
 
 
@@ -276,7 +305,7 @@ func is_paused() -> bool:
 
 ## A detached debug snapshot with current timing, tier and learning progress.
 func get_debug_state() -> Dictionary:
-	var tier: Dictionary = Difficulty.get_tier(_level_id)
+	var tier: Dictionary = _level_tier
 	return {
 		"level_id": _level_id,
 		"tier_id": tier.get("id", ""),
@@ -301,7 +330,7 @@ func _advance() -> void:
 
 
 func _make_challenge(entry: Dictionary) -> Dictionary:
-	var tier: Dictionary = Difficulty.get_tier(_level_id)
+	var tier: Dictionary = _level_tier
 	_challenges_made += 1
 	var twist: Variant = tier.get("twist")
 	return {
@@ -408,7 +437,10 @@ func _complete_level() -> void:
 	var stars: int = Economy.stars_for(successes, fasts, total)
 	var perfect: bool = successes == total
 	_level_coins += Economy.award_level(perfect)
-	Economy.record_level(_level_id, stars, _level_points)
+	if _daily_date.is_empty():
+		Economy.record_level(_level_id, stars, _level_points)
+	else:
+		_level_coins += DailyChallenge.complete()
 	EventBus.level_completed.emit(_level_id, stars, _level_coins, perfect)
 
 
@@ -437,9 +469,7 @@ func _check_live_events() -> void:
 
 func _change_word() -> void:
 	_audible_done = true
-	var entry: Dictionary = WordBank.pick_alternate(
-		Difficulty.get_tier(_level_id), _mode, _used_words
-	)
+	var entry: Dictionary = WordBank.pick_alternate(_level_tier, _mode, _used_words)
 	if entry.is_empty():
 		return
 	_used_words.append(entry["id"])
