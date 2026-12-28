@@ -1,13 +1,32 @@
+# gdlint: disable=max-public-methods
 extends Node
+## This facade deliberately exposes all documented skin operations in one place.
 ## The public API for skins. Skins call these methods and listen to EventBus, nothing else.
 ##
 ## Every method here must match docs/EVENTS.md, "Public methods on Game".
 ## tests/test_game.gd reads the doc and fails if the two drift apart.
 ## Most methods forward to the engine autoload that owns the rule.
 
+const Profile = preload("res://engine/profile.gd")
+const SaveSchema = preload("res://engine/save_schema.gd")
+
+var _profile: Node
+
+
+func _ready() -> void:
+	# Command-line scripts include GUT and render harnesses. They must opt into test storage.
+	var args: PackedStringArray = OS.get_cmdline_args()
+	if Engine.is_editor_hint() or args.has("-s") or args.has("--script"):
+		return
+	_profile = Profile.new()
+	add_child(_profile)
+	_profile.open(SaveSystem)
+
 
 func _exit_tree() -> void:
 	ChallengeManager.end_session("exit")
+	if is_instance_valid(_profile):
+		_profile.save_on_exit()
 
 
 ## Starts a session in [param mode] ("qb" or "wizard").
@@ -99,3 +118,21 @@ func buy_item(item_id: String) -> void:
 ## Equips a cosmetic item.
 func equip_item(item_id: String) -> void:
 	Store.equip(item_id)
+
+
+## Save availability and a friendly persistent notice, including startup recovery messages.
+func get_save_status() -> Dictionary:
+	return SaveSystem.get_status()
+
+
+## Saved settings, retained for the settings controls in M11.
+func get_settings() -> Dictionary:
+	return (
+		_profile.get_settings() if is_instance_valid(_profile) else SaveSchema.SETTINGS.duplicate()
+	)
+
+
+## Changes known settings and saves at the next safe moment.
+func set_settings(changes: Dictionary) -> void:
+	if is_instance_valid(_profile):
+		_profile.set_settings(changes)

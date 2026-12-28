@@ -1,5 +1,5 @@
 extends Node
-## Catalog-backed cosmetic purchases and equipment, held in memory until M10.
+## Catalog-backed cosmetic purchases and equipment, persisted by Profile.
 
 var _owned: PackedStringArray = []
 var _equipped: Dictionary = {}

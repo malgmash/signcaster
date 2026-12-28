@@ -1,5 +1,6 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
+[ext_resource type="PackedScene" path="res://skins/menu/save_notice.tscn" id="99_save_notice"]
 [ext_resource type="Script" path="res://skins/qb/qb_main.gd" id="1"]
 
 [ext_resource type="Script" path="res://skins/qb/scripts/qb_field.gd" id="2"]
@@ -77,6 +78,7 @@ corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_left = 24
 corner_radius_bottom_right = 24
+
 
 [node name="QbMain" type="Control"]
 layout_mode = 1
@@ -475,3 +477,5 @@ unique_name_in_owner = true
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
+
+[node name="SaveNotice" parent="." instance=ExtResource("99_save_notice")]

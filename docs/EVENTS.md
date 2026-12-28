@@ -57,6 +57,8 @@ Rules:
 | `sign_it_unavailable` | `reason: String` | Once per session when Sign it first falls back to Read it (`"disconnected"`). Each later mid-challenge fallback still emits `challenge_direction_changed` |
 | `difficulty_adjusted` | `knob: String, value: float` | `knob` is `"timer_factor"`; emitted after an adjustment and on session/group reset |
 | `paused_changed` | `paused: bool` | Game paused or resumed |
+| `save_failed` | `reason: String` | Saving failed (`write_failed`) or the original could not safely be opened (`load_blocked`). Query `Game.get_save_status()` for a friendly message |
+| `save_completed` | | A complete progress snapshot was committed |
 | `save_reset` | `reason: String` | The save file was unreadable, was kept as save.bad.json, and a fresh save started |
 
 ## Challenge dictionary
@@ -114,6 +116,9 @@ the streak. Result displays should keep the applied multiplier distinct from the
 | `next_challenge() -> void` | The skin is done showing the result: go to the next challenge, or finish the level |
 | `set_paused(paused: bool) -> void` | Pause or resume |
 | `get_tracker_status() -> String` | The tracker status right now (`"connected"`, `"no_hand"` or `"disconnected"`). Read it once when a skin opens, then follow `tracker_status_changed` |
+| `get_save_status() -> Dictionary` | Detached save status: loaded, read_only, write_failed, message and absolute path. Startup messages remain available to screens opened later |
+| `get_settings() -> Dictionary` | Detached saved settings. Controls and applying accessibility/audio settings arrive in M11 |
+| `set_settings(changes: Dictionary) -> void` | Updates known settings and queues a safe save. A live challenge defers the write until level completion or quit |
 | `get_coin_balance() -> int` | Shared wallet balance |
 | `get_store_state(mode: String) -> Dictionary` | Detached snapshot: `balance`, per-mode best-star total `stars`, `items` (catalog entries plus `owned`, `equipped`, `unlocked`), and `equipped` (slot to item id) |
 | `buy_item(item_id: String) -> void` | Store purchase |

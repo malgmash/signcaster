@@ -345,6 +345,24 @@ tracker/
 Recorded datasets store landmarks only, never video or images.
 The letter model is plain numbers (logistic regression weights), so the tracker predicts with numpy and needs scikit-learn only for training.
 
+## Progress persistence
+
+`Game` opens `Profile` after all state-owning autoloads are ready, before the main scene.
+`SaveSystem` handles loading, migration and preservation; `save_schema.gd` supplies schema
+normalization and `save_file.gd` owns file operations. The profile restores Economy, Store,
+WordBank and settings without replaying reward events. Unknown save fields round-trip.
+
+The profile coalesces saves after completed levels, purchases, equips, setting changes and
+session exit. It captures after event listeners finish and refuses writes while a challenge
+is live, even when paused. Application exit stops the challenge and flushes synchronously.
+The shared skin notice queries status on opening, so startup recovery events are not lost.
+
+A temporary file and recoverable previous file protect the last committed progress during
+replacement. See DATA_FORMATS.md for transaction recovery and M10_PLAYTEST.md for save paths.
+Godot's Windows rename removes an existing destination before moving the source, so the
+transaction always moves the previous save aside first. No addon or subprocess is needed.
+See [Godot's Windows implementation](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/windows/dir_access_windows.cpp#L288).
+
 ## Performance budgets
 
 | Item | Budget |

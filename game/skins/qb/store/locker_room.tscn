@@ -227,7 +227,7 @@ theme_type_variation = &"FinePrint"
 layout_mode = 2
 theme_type_variation = &"FinePrint"
 autowrap_mode = 2
-text = "Progress resets when you close the game."
+text = "Progress saves on this device."
 
 [node name="Shop" type="VBoxContainer" parent="Stage/Body"]
 layout_mode = 2

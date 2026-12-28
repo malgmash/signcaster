@@ -7,6 +7,68 @@ const THREE_LETTERS: Dictionary = {"id": "test", "word_length": [3, 3]}
 const THREE_OR_FOUR: Dictionary = {"id": "test", "word_length": [3, 4]}
 
 
+func test_restore_preserves_unknown_words_and_valid_review_progress() -> void:
+	(
+		WordBank
+		. restore_progress(
+			{
+				"session_count": 12,
+				"words":
+				{
+					"starter.blue":
+					{
+						"box": 3,
+						"last_seen_session": 11,
+						"seen": 9,
+						"correct": 7,
+						"future": {"keep": true}
+					},
+					"future.word": {"box": 1, "last_seen_session": 10, "seen": 2, "correct": 1},
+				},
+			}
+		)
+	)
+	var progress: Dictionary = WordBank.get_progress()
+	assert_eq(progress["session_count"], 12)
+	assert_eq(progress["words"]["starter.blue"]["correct"], 7)
+	assert_eq(progress["words"]["starter.blue"]["future"], {"keep": true})
+	assert_true(progress["words"].has("future.word"))
+	assert_false(WordBank.is_due("starter.blue"))
+	progress["words"].clear()
+	assert_eq(WordBank.get_progress()["words"].size(), 2)
+
+
+func test_restore_normalizes_invalid_progress_before_word_picking() -> void:
+	(
+		WordBank
+		. restore_progress(
+			{
+				"session_count": 5,
+				"words":
+				{
+					"starter.blue":
+					{
+						"box": 900,
+						"last_seen_session": 99,
+						"seen": -3,
+						"correct": true,
+					}
+				},
+			}
+		)
+	)
+	assert_eq(
+		WordBank.get_progress()["words"]["starter.blue"],
+		{
+			"box": 1,
+			"last_seen_session": 0,
+			"seen": 0,
+			"correct": 0,
+		}
+	)
+	assert_true(WordBank.is_due("starter.blue"))
+
+
 func before_each() -> void:
 	WordBank.reset_progress()
 	WordBank.set_seed(1)
