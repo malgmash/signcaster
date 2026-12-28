@@ -26,7 +26,12 @@ no handshape or sign illustration. Gameplay uses the same locally bundled fonts.
 
 Wizard gameplay reuses the prototype's forest, wizard, hat, wand-tip and monster layers.
 The open spellbook pages, purple thought bubble and Fredoka typography follow its CSS.
-Spell sparks use a simple project-made star shape. The existing striped placeholder cards
+Galaxy robe, Moon hat and Crystal wand use the prototype's matching look values. The blue
+buddy is its `petFluff` artwork, explicitly labeled as a placeholder for the catalog's pending
+baby dragon. Starter and Sparkle boots use simple project-made placeholder shapes, also
+labeled in the shop. Spell colors follow the existing catalog, with the prototype's rainbow
+palette. The crystal menu cursor recolors the supplied wand. Spell sparks use a simple
+project-made star shape. The existing striped placeholder cards
 contain no ASL art. All animation timing is decorative; the engine controls live progression.
 
 Godot adaptations split characters into layers, convert jersey numerals to paths, expand CSS

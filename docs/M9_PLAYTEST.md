@@ -24,6 +24,30 @@ M5 tracker work remains with its owner. Progress remains in memory until M10 sav
 9. Resize to 960x540 and a taller window. The stage stays centered and buttons remain usable.
    Return to the menu, then play QB to check that its controls and visuals still work.
 
-Wizard shop testing follows in the separate shop pass. No engine files changed for this skin.
+## Wizard shop
+
+1. From mode selection, choose Store or the wallet, then Wizard Shop. Both tabs must work
+   without starting a session. Esc returns to mode selection with Store focused.
+2. Earn coins by completing paths. The first four fresh Wizard paths with fast answers pay
+   55 + 85 + 85 + 115 = 340 coins. Galaxy robe costs 300, leaving 40.
+3. Open the shop from path results. Hover or focus the robe card to preview it without buying.
+   First activation says "Tap again to buy"; second buys; third equips. Gameplay and the menu
+   character use the outfit. Closing the shop keeps the same completed path and wallet.
+4. Try the Robes, Wands, Hats, Spells, Pets and Boots filters. All twelve catalog items are
+   present. Changing filters, selecting another item, changing tabs or reopening cancels
+   an unfinished purchase confirmation. Scroll to the starter items to equip them again.
+5. Test a purchase without enough coins and the dragon before 24 Wizard stars. Neither spends
+   coins. QB stars do not unlock it. The dragon preview uses the supplied blue buddy while
+   final dragon artwork is pending; boot art is also labeled as a placeholder.
+6. Equip robe, hat, wand, spell color, pet and boots. The preview, next spellbook and live view
+   update. The menu wand cursor matches Crystal wand. Difficulty, timer and scoring stay the
+   same. A pet is decoration, never a hint or a boost.
+7. Switch to Locker Room from Wizard results and to Wizard Shop from QB results. Esc returns
+   to the original completed results with Store focused. Space, R and mode shortcuts must
+   not advance the underlying game while either shop is open.
+8. Check the store at 960x540 and in a taller window. All cards remain reachable by scrolling,
+   the pending-art explanations stay readable, and keyboard focus follows the selected card.
+
+No engine files changed for either Wizard pass.
 A child playtest with a parent's permission remains a human check; note any confusing wording
 or controls before considering the milestone done.

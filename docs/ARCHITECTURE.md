@@ -283,7 +283,13 @@ Timer events move the monster; sparkles, poof and flying-hat reactions are cosme
 Boss appearance follows the engine's boss levels, with six waves, rather than adding a boss
 to every path's last wave. Result slots, points, stars and coins follow the same contracts as
 QB. Pausing conceals the spellbook/bubble/results and freezes character and effect animations.
-The Wizard shop is a separate follow-up pass. See M9_PLAYTEST.md.
+The Wizard shop uses the existing catalog, shared wallet and separate Wizard stars through
+Game. Both stores have mode tabs, open from mode selection or either completed result screen,
+and close back to the same caller with Store focused. Changing tabs cancels purchase
+confirmation and never starts a session. All six Wizard equipment slots update the preview
+and gameplay character/effects; the title and mode card show the equipped outfit, and the
+menu cursor uses the equipped wand. The supplied prototype buddy stands in for pending dragon
+art, and boot artwork is explicitly provisional. The shop labels both cases. See M9_PLAYTEST.md.
 
 The main menu ports the supplied prototype's title screen and mode selection. The title
 uses the original character layers, seven/eight-second animation tracks, moving stadium/forest
@@ -291,12 +297,12 @@ backdrop and local fonts. Play opens mode selection; choosing QB or Wizard chang
 skin starts its own session. Browsing menus never starts or advances a session.
 Learn to Sign and Settings are visibly unavailable pending their own milestones/design work.
 The wallet reads Game and listens to coins_changed. Store and the wallet button open the
-existing locker room; closing it restores mode selection and keyboard focus. The menu blocks
+locker room with a Wizard Shop tab; closing it restores mode selection and keyboard focus. The menu blocks
 its navigation shortcuts while the store is open. F9 still opens the debug skin.
 Pointer navigation uses the prototype's brief wand-smoke transition; keyboard navigation is
 immediate. The menu restores the previous system cursor mode on focus loss and scene exit.
 
-The QB locker room opens from mode selection or a completed drive and closes back to its caller. Its
+The QB locker room opens from mode selection, completed results or the Wizard Shop tab and closes back to its caller. Its
 controller uses only Game and EventBus; item cards, previews and the shared coin counter
 receive data through methods. Previewing changes no inventory. Buying and equipping are
 separate actions. Equipment updates the field and huddle immediately, while the engine

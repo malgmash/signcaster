@@ -2,6 +2,7 @@ extends Node2D
 ## Only timer events advance the monster. All other movement is decorative.
 
 const Character = preload("res://skins/wizard/scripts/wizard_character.gd")
+const Appearance = preload("res://skins/wizard/scripts/wizard_appearance.gd")
 const Backdrop = preload("res://skins/menu/menu_backdrop.gd")
 const MONSTER: Texture2D = preload("res://skins/menu/art/monster.svg")
 const WIZARD_SPOT: Vector2 = Vector2(200, 720 - 150 - 140 * 190.0 / 130.0)
@@ -80,6 +81,19 @@ func _process(delta: float) -> void:
 
 func set_equipment(equipped: Dictionary) -> void:
 	_wizard.apply_equipment(equipped)
+	var colors: PackedColorArray = Appearance.spell_colors(equipped)
+	_spell.color = colors[0]
+	var ramp: Gradient = Gradient.new()
+	for i: int in range(colors.size()):
+		if i < ramp.get_point_count():
+			ramp.set_color(i, colors[i])
+			ramp.set_offset(i, float(i) / (colors.size() - 1))
+		else:
+			ramp.add_point(float(i) / (colors.size() - 1), colors[i])
+	_sparkles.color_ramp = ramp
+	_sparkles.color = Color.WHITE
+	_sparkles.hue_variation_min = 0.0
+	_sparkles.hue_variation_max = 0.0
 
 
 func set_boss(boss: bool) -> void:
@@ -136,6 +150,7 @@ func hide_spell_change() -> void:
 
 func set_paused(paused: bool) -> void:
 	_paused = paused
+	_wizard.set_paused(paused)
 	_backdrop.set_process(not paused)
 	_sparkles.speed_scale = 0.0 if paused else 1.0
 	_shout.visible = _change_shown and not paused

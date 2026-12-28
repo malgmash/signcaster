@@ -157,3 +157,33 @@ func test_wizard_button_and_arrow_focus_use_the_available_mode() -> void:
 	_view.get_node("%WizardButton").pressed.emit()
 	assert_eq(_view.destination, "res://skins/wizard/wizard_main.tscn")
 	assert_signal_not_emitted(EventBus, "session_started")
+
+
+func test_wizard_shop_from_menu_updates_characters_without_starting_a_session() -> void:
+	Economy.add_coins(400, "test_fixture")
+	_view.get_node("%PlayButton").pressed.emit()
+	_key(KEY_S)
+	var locker: Control = _view.get_node("%LockerRoom")
+	locker.get_node("%WizardTab").pressed.emit()
+	var shop: Control = _view.get_node("%WizardShop")
+	assert_true(shop.visible)
+	assert_false(locker.visible)
+	for code: Key in [KEY_1, KEY_2, KEY_F9, KEY_ESCAPE, KEY_S]:
+		_key(code)
+	assert_true(shop.visible)
+	assert_eq(_view.destination, "")
+	var card: Control = shop._cards["wizard.robe.galaxy"]
+	card._button.pressed.emit()
+	card._button.pressed.emit()
+	card._button.pressed.emit()
+	assert_eq(Game.get_coin_balance(), 100)
+	assert_eq(_view.get_node("%Coins").get_amount(), 100)
+	var rig: Control = _view.get_node("%WizardButton/Characters")
+	assert_eq(rig._wizard_art.equipment["robe"], "wizard.robe.galaxy")
+	rig = _view.get_node("%TitleScreen/Characters")
+	assert_eq(rig._wizard_art.equipment["robe"], "wizard.robe.galaxy")
+	shop.close()
+	assert_true(_view.get_node("%ModesScreen").is_visible_in_tree())
+	assert_true(_view.get_node("%StoreButton").has_focus())
+	assert_signal_not_emitted(EventBus, "session_started")
+	assert_signal_not_emitted(EventBus, "level_started")
