@@ -145,3 +145,15 @@ func test_freeing_menu_disconnects_events_and_restores_system_cursor() -> void:
 	add_child(_view)
 	assert_eq(_view.get_node("%Coins").get_amount(), 10)
 	assert_signal_not_emitted(EventBus, "session_started")
+
+
+func test_wizard_button_and_arrow_focus_use_the_available_mode() -> void:
+	_view.get_node("%PlayButton").pressed.emit()
+	assert_false(_view.get_node("%WizardButton").disabled)
+	_key(KEY_RIGHT)
+	assert_true(_view.get_node("%WizardButton").has_focus())
+	_key(KEY_LEFT)
+	assert_true(_view.get_node("%QbButton").has_focus())
+	_view.get_node("%WizardButton").pressed.emit()
+	assert_eq(_view.destination, "res://skins/wizard/wizard_main.tscn")
+	assert_signal_not_emitted(EventBus, "session_started")

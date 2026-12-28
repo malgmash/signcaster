@@ -462,4 +462,3 @@ mouse_filter = 0
 focus_mode = 2
 custom_minimum_size = Vector2(0, 54)
 text = "Main menu"
-
