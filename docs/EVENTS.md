@@ -86,10 +86,15 @@ Rules:
     "remaining_ratio": 0.62,
     "time_used": 3.4,
     "points": 178,
-    "combo": 2,
+    "combo": 2,                  # updated fast streak for the next play, not applied multiplier
     "coins": 15,
 }
 ```
+
+In the result example, the play began with one fast success, so its points used x1.1:
+`round(100 x (1 + 0.62) x 1.1) = 178`. Its updated streak is 2. A slow success still uses
+the entering streak for its points, then reports `combo: 0`. Failures and new levels reset
+the streak. Result displays should keep the applied multiplier distinct from the next play's.
 
 ## Public methods on `Game` (skins may call these)
 

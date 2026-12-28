@@ -52,7 +52,12 @@ Near misses ("1 letter away!") and an instant retry button keep a fail from feel
 
 - `remaining_ratio` = time left divided by the live timer length when the last letter is accepted.
 - Fast: `remaining_ratio >= 0.5`. Slow: `remaining_ratio > 0`. Fail: timer ran out or the player gave up.
-- Points: `100 x (1 + remaining_ratio) x combo_multiplier`, where combo adds 0.1 per consecutive fast success, capped at 2.0.
+- Points: `round(100 x (1 + remaining_ratio) x combo_multiplier)`. The multiplier uses the
+  consecutive fast successes **before this play**: `min(1 + 0.1 x prior_fasts, 2.0)`.
+  An instant first success earns 200 points at x1.0; an instant second fast success earns
+  220 at x1.1. A fast result grows the streak for the next play. A slow success uses the
+  entering multiplier once, then resets the streak; a fail also resets it. Each drive starts
+  with no streak.
 - All numbers live in `game/content/config/scoring.json` so we can tune them without code changes.
 
 ## Stars per level

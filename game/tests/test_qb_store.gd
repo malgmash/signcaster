@@ -158,6 +158,90 @@ func test_failed_play_retry_still_retries_the_same_slot() -> void:
 	assert_eq(Game.get_coin_balance(), 0)
 
 
+func test_result_cards_report_rewards_and_retry_summary_uses_final_attempt() -> void:
+	Game.skip_study()
+	var word: String = ChallengeManager.get_challenge()["word"]
+	for letter: String in word.left(word.length() - 1):
+		Game.submit_typed_letter(letter)
+	Game.give_up()
+	assert_eq(_outcome.get_node("%NearMiss").text, "1 letter away!")
+	assert_eq(_outcome.get_node("%WordRow").get_child_count(), word.length())
+	assert_eq(_outcome.get_node("%WordRow").get_child(word.length() - 1).text, word[-1])
+	assert_eq(Game.get_coin_balance(), 0)
+	Game.retry()
+	Game.skip_study()
+	for letter: String in word:
+		Game.submit_typed_letter(letter)
+	assert_eq(Game.get_coin_balance(), 15)
+	var stats: HFlowContainer = _outcome.get_node("%Stats")
+	assert_eq(stats.get_child(0).text, "+200 PTS")
+	assert_eq(stats.get_child(1).text, "+15 COINS")
+	assert_eq(stats.get_child(2).text, "COMBO x1.0")
+	assert_eq(_view.get_node("%Hud/ComboLabel").text, "NEXT PLAY x1.1")
+	assert_eq(stats.get_child(3).text, "100% of the clock left")
+	_view._auto_next()
+	for _play: int in range(2):
+		Game.skip_study()
+		for letter: String in ChallengeManager.get_challenge()["word"]:
+			Game.submit_typed_letter(letter)
+		_view._auto_next()
+	assert_eq(Game.get_coin_balance(), 70)
+	assert_eq(_outcome.get_node("%EarnedCoins").get_amount(), 70)
+	assert_eq(_outcome.get_node("%DriveWords").get_child_count(), 3)
+	assert_string_starts_with(_outcome.get_node("%DriveWords").get_child(0).text, char(10003))
+	assert_string_contains(_outcome.get_node("%DriveWords").get_child(0).text, word)
+	assert_string_contains(_outcome.get_node("%Detail").text, "3 / 3 stars")
+	assert_eq(Game.get_store_state("qb")["stars"], 3)
+
+
+func test_slow_result_shows_entering_combo_then_next_play_resets() -> void:
+	var stats: HFlowContainer = _outcome.get_node("%Stats")
+	var expected_points: Array[int] = [200, 138, 200]
+	var expected_applied: Array[String] = ["COMBO x1.0", "COMBO x1.1", "COMBO x1.0"]
+	var expected_next: Array[String] = ["NEXT PLAY x1.1", "NEXT PLAY x1.0", "NEXT PLAY x1.1"]
+	for play: int in range(3):
+		Game.skip_study()
+		if play == 1:
+			Clock.advance(float(ChallengeManager.get_challenge()["live_seconds"]) * 0.75)
+		for letter: String in ChallengeManager.get_challenge()["word"]:
+			Game.submit_typed_letter(letter)
+		assert_eq(stats.get_child(0).text, "+%d PTS" % expected_points[play])
+		assert_eq(stats.get_child(2).text, expected_applied[play])
+		assert_eq(_view.get_node("%Hud/ComboLabel").text, expected_next[play])
+		_view._auto_next()
+	assert_eq(_view.get_node("%Hud/ComboLabel").text, "NEXT PLAY x1.0")
+	_outcome.get_node("%NextDriveButton").pressed.emit()
+	assert_eq(_view.get_node("%Hud/ComboLabel").text, "COMBO x1.0")
+	Game.skip_study()
+	for letter: String in ChallengeManager.get_challenge()["word"]:
+		Game.submit_typed_letter(letter)
+	assert_eq(stats.get_child(0).text, "+200 PTS")
+	assert_eq(stats.get_child(2).text, "COMBO x1.0")
+
+
+func test_pause_conceals_study_and_blocks_success_auto_advance() -> void:
+	var huddle: Control = _view.get_node("%HuddleView")
+	Game.set_paused(true)
+	assert_false(huddle.get_node("PlayCard").visible)
+	assert_true(_view.get_node("%ResumeButton").has_focus())
+	Game.set_paused(false)
+	assert_true(huddle.get_node("PlayCard").visible)
+	Game.skip_study()
+	for letter: String in ChallengeManager.get_challenge()["word"]:
+		Game.submit_typed_letter(letter)
+	Game.set_paused(true)
+	_view._on_auto_next_timeout(_view._auto_next_token)
+	assert_eq(ChallengeManager.get_state(), "reward")
+	assert_string_starts_with(_outcome.get_node("%Hint").text, "Press Enter or Space")
+	assert_eq(_outcome.modulate.a, 0.0)
+	assert_eq(Game.get_coin_balance(), 15)
+	Game.set_paused(false)
+	assert_eq(_outcome.modulate.a, 1.0)
+	_view._auto_next()
+	assert_eq(ChallengeManager.get_challenge()["index_in_level"], 1)
+	assert_eq(Game.get_coin_balance(), 15)
+
+
 func test_every_equipped_slot_changes_only_appearance_and_survives_sessions() -> void:
 	var items: Array[String] = [
 		"qb.helmet.gold",
