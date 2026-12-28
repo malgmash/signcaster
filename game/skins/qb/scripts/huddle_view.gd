@@ -55,6 +55,7 @@ func show_huddle(word: String, seconds: float, boss_intro: bool = false) -> void
 
 
 func set_paused(paused: bool) -> void:
+	$PlayCard.visible = not paused
 	for tween: Tween in [_study_tween, _pop]:
 		if tween != null and tween.is_valid():
 			if paused:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://skins/qb/qb_main.gd" id="1"]
 
@@ -60,8 +60,24 @@ corner_radius_top_right = 22
 corner_radius_bottom_left = 22
 corner_radius_bottom_right = 22
 
+[sub_resource type="StyleBoxFlat" id="PauseCard"]
+bg_color = Color(0.047, 0.071, 0.141, 0.95)
+border_color = Color(1, 1, 1, 0.14)
+border_width_left = 3
+content_margin_left = 30.0
+border_width_top = 3
+content_margin_top = 30.0
+border_width_right = 3
+content_margin_right = 30.0
+border_width_bottom = 3
+content_margin_bottom = 30.0
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
 [node name="QbMain" type="Control"]
-layout_mode = 0
+layout_mode = 1
 mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,7 +86,7 @@ script = ExtResource("1")
 theme = ExtResource("12")
 
 [node name="Background" type="ColorRect" parent="."]
-layout_mode = 0
+layout_mode = 1
 mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
@@ -247,18 +263,6 @@ offset_bottom = 61.0
 font_size = 16
 icon_size = 18
 
-[node name="PauseButton" type="Button" parent="Stage/Hud"]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-offset_left = 1214.0
-offset_top = 16.0
-offset_right = 1260.0
-offset_bottom = 62.0
-mouse_filter = 0
-focus_mode = 0
-text = "II"
-
 [node name="InputPanel" type="Panel" parent="Stage"]
 unique_name_in_owner = true
 layout_mode = 0
@@ -366,61 +370,98 @@ theme_override_colors/font_color = Color(1, 0.87, 0.5, 1)
 
 [node name="HuddleView" parent="Stage" instance=ExtResource("8")]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="OutcomeView" parent="Stage" instance=ExtResource("9")]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 
+[node name="PauseButton" type="Button" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 1214.0
+offset_top = 16.0
+offset_right = 1260.0
+offset_bottom = 62.0
+mouse_filter = 0
+focus_mode = 0
+text = "II"
+
 [node name="PauseOverlay" type="ColorRect" parent="Stage"]
+layout_mode = 1
+mouse_filter = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.65)
+color = Color(0.016, 0.027, 0.063, 0.92)
+mouse_filter = 0
 
 [node name="Center" type="CenterContainer" parent="Stage/PauseOverlay"]
 layout_mode = 1
+mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
-[node name="Rows" type="VBoxContainer" parent="Stage/PauseOverlay/Center"]
+[node name="Card" type="PanelContainer" parent="Stage/PauseOverlay/Center"]
+layout_mode = 0
+mouse_filter = 2
 layout_mode = 2
-theme_override_constants/separation = 14
+custom_minimum_size = Vector2(560, 0)
+theme_override_styles/panel = SubResource("PauseCard")
 
-[node name="Title" type="Label" parent="Stage/PauseOverlay/Center/Rows"]
+[node name="Rows" type="VBoxContainer" parent="Stage/PauseOverlay/Center/Card"]
+layout_mode = 0
+mouse_filter = 2
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
-text = "Timeout"
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Stage/PauseOverlay/Center/Card/Rows"]
+layout_mode = 0
+mouse_filter = 2
+text = "TIMEOUT"
+theme_override_font_sizes/font_size = 44
+layout_mode = 2
 horizontal_alignment = 1
+theme_type_variation = &"PreviewTitle"
 
-[node name="Note" type="Label" parent="Stage/PauseOverlay/Center/Rows"]
+[node name="Note" type="Label" parent="Stage/PauseOverlay/Center/Card/Rows"]
+layout_mode = 0
+mouse_filter = 2
+text = "The clock is stopped. Take a breath."
+theme_override_font_sizes/font_size = 16
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "The clock is stopped. Press Esc to play on."
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
 
-[node name="ResumeButton" type="Button" parent="Stage/PauseOverlay/Center/Rows"]
+[node name="ResumeButton" type="Button" parent="Stage/PauseOverlay/Center/Card/Rows"]
 unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 24
-text = "Resume"
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(0, 54)
+theme_type_variation = &"PrimaryButton"
+text = "Back to the game   Esc"
 
-[node name="PauseMenuButton" type="Button" parent="Stage/PauseOverlay/Center/Rows"]
+[node name="PauseMenuButton" type="Button" parent="Stage/PauseOverlay/Center/Card/Rows"]
 unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 24
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(0, 54)
 text = "Main menu"
 
 [node name="LockerRoom" parent="Stage" instance=ExtResource("11")]

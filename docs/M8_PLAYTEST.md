@@ -84,7 +84,7 @@ overspending, unlock boundaries, reward totals and serialization.
 Mounted menu tests cover title/mode navigation, focus restoration, unavailable features,
 menu-store purchase/equip, shortcut isolation and cursor restoration on menu exit.
 
-## QB field and huddle visual pass
+## QB gameplay visual pass
 
 1. Choose Play, then QB. Check the green huddle card, play diagram, letter captions and circular
    countdown. Press Enter or Space, or click Break huddle, to snap.
@@ -96,6 +96,17 @@ menu-store purchase/equip, shortcut isolation and cursor restoration on menu exi
    Finish the retry and check that the same marker becomes a check.
 5. Reach a six-play boss drive and check all six markers. Resize the window to a small or tall
    shape; the entire stage should stay centered and readable. Equipment stays visible in play.
+6. Finish a fast play and watch the throw, touchdown text, confetti and result card. The card
+   reveals the word and shows earned points, coins and time left. It advances after two seconds;
+   Enter, Space or a click can continue sooner. Pause during the result to read it longer.
+7. The first instant success shows 200 points at x1.0. The HUD shows NEXT PLAY x1.1. A following
+   instant fast success shows 220 points at x1.1. A slow success uses the entering multiplier
+   once, then the HUD returns to x1.0 for the next play. Actual points depend on time left.
+8. Fail one letter short and check the near-miss message and revealed word. Retry, finish the
+   drive, and verify that its summary has one entry per play, showing the retry's final grade.
+   Stars, points and earned coins should match the completed drive without another wallet award.
+9. Use Replay drive (R), Next drive, Locker room (S), and Main menu. Tab and Enter can operate
+   result and pause buttons. Closing the locker room returns to the same results and wallet.
 
 ## Human acceptance checklist
 
@@ -113,10 +124,9 @@ menu-store purchase/equip, shortcut isolation and cursor restoration on menu exi
   Final catalog PNGs are still pending, so the validator's 24 missing-art warnings remain
   expected. The original sibling `../ui-concept/` remains separate and unchanged.
 - Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
-- The title, mode cards, QB field, huddle and HUD use prototype art and layout. Results and
-  pause presentation are the next visual pass. Learn to Sign requires a separate design pass;
-  Settings and reduced-motion
-  controls are still pending. The prototype's title loops currently play continuously.
+- The title, mode cards, QB gameplay, results and pause screens use prototype art and layout.
+  Learn to Sign requires a separate design pass; Settings and reduced-motion controls are still
+  pending. The prototype's title loops currently play continuously.
 - Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
-- Merge the economy/store core PR before the locker-room PR. Both target `main`; keep the UI
-  draft until the core is merged and the branch includes the updated main history.
+- The QB visual port is split into field/huddle/HUD and results/pause PRs. Both target `main`.
+  Merge the field pass first, then include the updated main history in the results branch.

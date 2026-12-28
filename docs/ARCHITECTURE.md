@@ -209,12 +209,19 @@ The factor applies when a new challenge or retry is created, never midway throug
 ```
 remaining_ratio = time_left / live_seconds   (when the last letter is accepted)
 grade  = "fast" if remaining_ratio >= fast_threshold else "slow"
-combo  = consecutive fast successes in this level
-points = round(base_points * (1 + remaining_ratio) * min(1 + combo_step * combo, combo_cap))
+prior_fasts = consecutive fast successes before this challenge
+multiplier = min(1 + combo_step * prior_fasts, combo_cap)
+points = round(base_points * (1 + remaining_ratio) * multiplier)
+combo  = prior_fasts + 1 if grade == "fast" else 0
 coins  = coins_per_success + (fast_bonus if grade == "fast" else 0)
 ```
 
 All constants come from `content/config/*.json`.
+
+The result's `combo` is the updated streak, not the multiplier used for its `points`.
+Even a slow success uses the entering streak before resetting it. A fail or a new level
+resets the streak. The first instant success therefore earns 200 points; the second fast
+instant success earns 220. Presentation follows this existing engine rule.
 
 ### Rewards and purchases
 
@@ -257,6 +264,17 @@ HUD markers use the actual challenge count; retrying resets the existing slot's 
 `Game.get_scoring_rules()` supplies a detached copy for the fast marker and combo display.
 The shared letter slots offer optional font, border and status-mark styling. Sign cards remain
 explicit placeholders, and Read it bubbles never expose their letter captions.
+
+QB result cards show the engine's points, coins and remaining-time ratio. The applied combo
+display uses the previous result's streak; the HUD labels the updated multiplier as
+"NEXT PLAY" until the next huddle starts, returning to x1.0 at drive completion. Drive-summary
+chips replace an existing slot on retry, and stars and total rewards come directly from
+`level_completed`. The views never
+award rewards. Throw, sack, reaction text, confetti and star animations remain presentation.
+Success still advances after two seconds, with Enter, Space or a click available sooner.
+Pausing conceals study answers and results and freezes their animation; the pause button
+stays reachable above the study/result overlays. If the success timer expires during pause,
+the celebration waits for the player to continue after resuming.
 
 The main menu ports the supplied prototype's title screen and mode selection. The title
 uses the original character layers, seven/eight-second animation tracks, moving stadium/forest

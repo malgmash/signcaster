@@ -8,6 +8,7 @@ const MENU_SCENE: String = "res://skins/menu/main_menu.tscn"
 const DEBUG_SCENE: String = "res://skins/debug/debug_main.tscn"
 const MODE: String = "qb"
 const SIGN_IT: String = "sign_it"
+const Style = preload("res://skins/qb/scripts/qb_style.gd")
 ## How long a touchdown or gain stays up before the next huddle starts by itself.
 const AUTO_NEXT_SECONDS: float = 2.0
 
@@ -43,6 +44,8 @@ func _ready() -> void:
 	resized.connect(_resize_stage)
 	_resize_stage()
 	_hud.configure(Game.get_scoring_rules())
+	_outcome.configure(Game.get_scoring_rules())
+	Style.primary(%ResumeButton)
 	_connect_views()
 	_engine_signals = {
 		EventBus.level_started: _on_level_started,
@@ -218,7 +221,11 @@ func _auto_next() -> void:
 
 # While paused, the celebration waits for Space or a click instead.
 func _on_auto_next_timeout(token: int) -> void:
-	if token == _auto_next_token and not _paused:
+	if token != _auto_next_token or not _auto_next_pending:
+		return
+	if _paused:
+		_outcome.wait_for_continue()
+	else:
 		_auto_next()
 
 
@@ -232,6 +239,7 @@ func _on_level_started(level_id: String, level_index: int, is_boss: bool) -> voi
 	_is_boss = is_boss
 	_drive_points = 0
 	_hud.reset_drive()
+	_outcome.reset_drive()
 
 
 func _on_challenge_created(challenge: Dictionary) -> void:
@@ -242,6 +250,7 @@ func _on_challenge_created(challenge: Dictionary) -> void:
 
 
 func _on_study_started(_challenge_id: String, seconds: float) -> void:
+	_outcome.set_challenge(_challenge)
 	_hud.set_play(
 		_group_number,
 		_drive_in_group,
@@ -296,6 +305,7 @@ func _on_bubble_style_changed(_challenge_id: String, bubble_style: String) -> vo
 
 func _on_word_changed(_challenge_id: String, new_word: String) -> void:
 	_challenge["word"] = new_word
+	_outcome.set_challenge(_challenge)
 	_accepted = ""
 	_refresh_accepted()
 	_slots.setup(new_word.length())
@@ -334,7 +344,7 @@ func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
 	_hud.mark_result(str(result["grade"]))
 	_hud.set_combo(int(result["combo"]))
 	%TimerPanel.hide()
-	_outcome.show_success(fast, int(result["points"]), int(result["combo"]))
+	_outcome.show_success(result)
 	_auto_next_pending = true
 	_auto_next_token += 1
 	var timer: SceneTreeTimer = get_tree().create_timer(AUTO_NEXT_SECONDS)
@@ -362,6 +372,7 @@ func _on_retry_offered(_challenge_id: String) -> void:
 func _on_level_completed(_level_id: String, stars: int, coins: int, perfect: bool) -> void:
 	_auto_next_pending = false
 	_drive_done = true
+	_hud.set_combo(0)
 	_slots.visible = false
 	%InputPanel.hide()
 	_outcome.show_drive_done(_drive_points, _drive < _level_ids.size(), stars, coins, perfect)
@@ -373,6 +384,11 @@ func _on_paused_changed(paused: bool) -> void:
 	_huddle.set_paused(paused)
 	_bubble.set_paused(paused)
 	_field.set_paused(paused)
+	_outcome.set_paused(paused)
+	if paused:
+		%ResumeButton.grab_focus()
+	else:
+		get_viewport().gui_release_focus()
 
 
 func _on_challenge_direction_changed(challenge_id: String, direction: String) -> void:

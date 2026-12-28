@@ -7,6 +7,7 @@ var _grades: Array[String] = []
 var _play: int = 0
 var _seconds: float = 0.0
 var _rules: Dictionary = {}
+var _combo_multiplier: float = 1.0
 
 
 func configure(rules: Dictionary) -> void:
@@ -22,6 +23,7 @@ func reset_drive() -> void:
 
 
 func set_play(group: int, drive: int, play: int, plays_in_drive: int) -> void:
+	$ComboLabel.text = "COMBO x%.1f" % _combo_multiplier
 	$ModeLabel.text = "QB MODE  /  SEASON %d" % group
 	$DriveLabel.text = "DRIVE %d   /   PLAY %d OF %d" % [drive, play, plays_in_drive]
 	_play = play - 1
@@ -40,10 +42,8 @@ func set_points(points: int) -> void:
 
 
 func set_combo(combo: int) -> void:
-	var multiplier: float = minf(
-		1.0 + combo * float(_rules["combo_step"]), float(_rules["combo_cap"])
-	)
-	$ComboLabel.text = "COMBO x%.1f" % multiplier
+	_combo_multiplier = minf(1.0 + combo * float(_rules["combo_step"]), float(_rules["combo_cap"]))
+	$ComboLabel.text = "NEXT PLAY x%.1f" % _combo_multiplier
 
 
 func start_timer(seconds: float) -> void:
