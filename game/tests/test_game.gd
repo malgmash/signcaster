@@ -69,3 +69,12 @@ func test_game_has_no_undocumented_public_methods() -> void:
 			_documented.has(method_name),
 			"Game.%s is public but not in EVENTS.md. Document it or make it private." % method_name
 		)
+
+
+func test_scoring_rules_are_a_detached_snapshot() -> void:
+	var original: Dictionary = Config.get_scoring().duplicate(true)
+	var snapshot: Dictionary = Game.get_scoring_rules()
+	assert_eq(snapshot, original)
+	snapshot["fast_threshold"] = 0.01
+	snapshot["stars"]["two_star_success_rate"] = 0.01
+	assert_eq(Config.get_scoring(), original)

@@ -1,92 +1,74 @@
 extends Control
-## The huddle (study phase): teammates in a ring, the play call, and the play card with the
-## word and its signs. Ready skips the rest of the study time.
-##
-## qb_main.gd calls show_huddle() and hide_view(); this script never talks to the engine.
+## The prototype play card. The countdown is presentation; the engine owns the study deadline.
 
 signal ready_pressed
 
-const PlayCall = preload("res://skins/qb/scripts/play_call.gd")
-const PlayerToken = preload("res://skins/qb/scripts/player_token.gd")
-const QbPalette = preload("res://skins/qb/scripts/qb_palette.gd")
+const Style = preload("res://skins/qb/scripts/qb_style.gd")
 const SignCardScene: PackedScene = preload("res://ui/sign_card.tscn")
 
-const RING_PLAYERS: int = 7
-const RING_RADIUS: float = 95.0
-## The first number is the QB, at the top of the ring.
-const RING_NUMBERS: Array[int] = [7, 72, 65, 50, 61, 77, 88]
-const FADE_IN_SECONDS: float = 0.25
-
-var _study_tween: Tween = null
-
-@onready var _ring: Node2D = $Ring
-@onready var _call_label: Label = %CallLabel
-@onready var _word_label: Label = %WordLabel
-@onready var _signs: HBoxContainer = %Signs
-@onready var _study_bar: ProgressBar = %StudyBar
+var _study_tween: Tween
+var _pop: Tween
+var _play: int = 1
+var _count: int = 1
 
 
 func _ready() -> void:
+	Style.primary(%ReadyButton)
 	%ReadyButton.pressed.connect(ready_pressed.emit)
-	for i: int in range(RING_PLAYERS):
-		var token: Node2D = PlayerToken.new()
-		token.jersey_color = QbPalette.OFFENSE_COLOR
-		token.trim_color = QbPalette.OFFENSE_TRIM
-		token.number = RING_NUMBERS[i]
-		token.position = Vector2.from_angle(TAU * i / RING_PLAYERS - PI / 2.0) * RING_RADIUS
-		_ring.add_child(token)
 
 
-## Applies equipment to the QB only; teammates keep their uniform.
-func set_equipment(equipped: Dictionary) -> void:
-	_ring.get_child(0).apply_equipment(equipped)
-
-
-## Shows the huddle for [param word]. [param seconds] is the study time, 0 for untimed.
-func show_huddle(word: String, seconds: float, boss_intro: bool = false) -> void:
-	$PlayCard/Rows/Header.text = (
-		"Two-minute drill!" if boss_intro else "PLAY CALL: remember this word"
+func set_challenge(challenge: Dictionary) -> void:
+	_play = int(challenge["index_in_level"]) + 1
+	_count = int(challenge["level_size"])
+	var signing: bool = challenge["direction"] == "sign_it"
+	%Instruction.text = (
+		"Next: Sign it. Sign each letter to the camera."
+		if signing
+		else "Next: Read it. Read the signs and type the word."
 	)
-	_call_label.text = PlayCall.build(word)
-	_word_label.text = word
-	for card: Node in _signs.get_children():
+
+
+func show_huddle(word: String, seconds: float, boss_intro: bool = false) -> void:
+	$PlayCard/Rows/Header.text = "Two-minute drill!" if boss_intro else "HUDDLE"
+	%PlayNumber.text = "PLAY %d OF %d" % [_play, _count]
+	%WordLabel.text = word
+	Style.display(%WordLabel, 80 if word.length() > 6 else 96)
+	for card: Node in %Signs.get_children():
+		%Signs.remove_child(card)
 		card.queue_free()
 	for letter: String in word:
 		var card: Control = SignCardScene.instantiate()
 		card.letter = letter
-		_signs.add_child(card)
-	_run_study_bar(seconds)
-	visible = true
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, FADE_IN_SECONDS)
-
-
-## Freezes or resumes the study bar, so it stays in step with the engine's study timer.
-func set_paused(paused: bool) -> void:
-	if _study_tween == null or not _study_tween.is_valid():
-		return
-	if paused:
-		_study_tween.pause()
-	else:
-		_study_tween.play()
-
-
-## Hides the huddle.
-func hide_view() -> void:
-	_stop_study_bar()
-	visible = false
-
-
-func _run_study_bar(seconds: float) -> void:
-	_stop_study_bar()
-	_study_bar.value = 1.0
-	_study_bar.visible = seconds > 0.0
+		%Signs.add_child(card)
+		Style.sign_card(card, Vector2(66 if word.length() > 7 else 74, 98))
+	_stop_motion()
+	%StudyRing.seconds = seconds
+	%StudyRing.remaining = seconds
 	if seconds > 0.0:
 		_study_tween = create_tween()
-		_study_tween.tween_property(_study_bar, "value", 0.0, seconds)
+		_study_tween.tween_property(%StudyRing, "remaining", 0.0, seconds)
+	visible = true
+	$PlayCard.pivot_offset = $PlayCard.size / 2.0
+	$PlayCard.scale = Vector2.ONE * 0.92
+	_pop = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pop.tween_property($PlayCard, "scale", Vector2.ONE, 0.3)
 
 
-func _stop_study_bar() -> void:
-	if _study_tween != null and _study_tween.is_valid():
-		_study_tween.kill()
-	_study_tween = null
+func set_paused(paused: bool) -> void:
+	for tween: Tween in [_study_tween, _pop]:
+		if tween != null and tween.is_valid():
+			if paused:
+				tween.pause()
+			else:
+				tween.play()
+
+
+func hide_view() -> void:
+	_stop_motion()
+	hide()
+
+
+func _stop_motion() -> void:
+	for tween: Tween in [_study_tween, _pop]:
+		if tween != null and tween.is_valid():
+			tween.kill()

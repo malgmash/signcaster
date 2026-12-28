@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pc-diagram" viewBox="0 0 200 120" aria-hidden="true">
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round">
+    <circle cx="40" cy="92" r="8"/><circle cx="70" cy="92" r="8"/><circle cx="100" cy="92" r="8"/><circle cx="130" cy="92" r="8"/>
+    <path d="M34 40l12 12M46 40l-12 12M94 30l12 12M106 30l-12 12M154 44l12 12M166 44l-12 12"/>
+    <path d="M70 82 Q80 42 120 22"/><path d="M112 18l9 3-4 9"/>
+    <path d="M130 82 Q160 62 182 32" stroke-dasharray="6 7"/>
+  </g>
+</svg>

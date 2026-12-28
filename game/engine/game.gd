@@ -35,6 +35,11 @@ func get_debug_state() -> Dictionary:
 	return ChallengeManager.get_debug_state()
 
 
+## Detached scoring settings for presentation of fast markers and combo multipliers.
+func get_scoring_rules() -> Dictionary:
+	return Config.get_scoring().duplicate(true)
+
+
 ## Read it input: one typed letter.
 func submit_typed_letter(letter: String) -> void:
 	ChallengeManager.submit_typed_letter(letter)

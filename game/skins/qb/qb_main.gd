@@ -27,11 +27,11 @@ var _engine_signals: Dictionary = {}
 var _accepted: String = ""
 var _live: bool = false
 
-@onready var _field: Node2D = $Field
+@onready var _field: Node2D = %Field
 @onready var _bubble: PanelContainer = %MemoryBubble
 @onready var _slots: HBoxContainer = %LetterSlots
 @onready var _pocket: ProgressBar = %PocketTimer
-@onready var _hud: HBoxContainer = %Hud
+@onready var _hud: Control = %Hud
 @onready var _huddle: Control = %HuddleView
 @onready var _outcome: Control = %OutcomeView
 @onready var _pause_overlay: Control = %PauseOverlay
@@ -40,6 +40,9 @@ var _live: bool = false
 
 
 func _ready() -> void:
+	resized.connect(_resize_stage)
+	_resize_stage()
+	_hud.configure(Game.get_scoring_rules())
 	_connect_views()
 	_engine_signals = {
 		EventBus.level_started: _on_level_started,
@@ -90,6 +93,13 @@ func _connect_views() -> void:
 	_outcome.menu_pressed.connect(_go_to.bind(MENU_SCENE))
 	%ResumeButton.pressed.connect(Game.set_paused.bind(false))
 	%PauseMenuButton.pressed.connect(_go_to.bind(MENU_SCENE))
+	%PauseButton.pressed.connect(Game.set_paused.bind(true))
+
+
+func _resize_stage() -> void:
+	var factor: float = minf(size.x / 1280.0, size.y / 720.0)
+	%Stage.scale = Vector2.ONE * factor
+	%Stage.position = (size - Vector2(1280, 720) * factor) / 2.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -113,6 +123,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Returns true if the key did something.
 func _handle_key(key: InputEventKey) -> bool:
+	if _paused and key.keycode != KEY_ESCAPE and key.keycode != KEY_F9:
+		return true
 	match key.keycode:
 		KEY_ESCAPE:
 			Game.set_paused(not _paused)
@@ -181,7 +193,6 @@ func _open_store() -> void:
 func _apply_equipment() -> void:
 	var equipped: Dictionary = Game.get_store_state(MODE)["equipped"]
 	_field.set_equipment(equipped)
-	_huddle.set_equipment(equipped)
 
 
 func _on_coins_changed(balance: int, _delta: int, _reason: String) -> void:
@@ -199,7 +210,7 @@ func _go_to(scene_path: String) -> void:
 
 
 func _auto_next() -> void:
-	if not _auto_next_pending:
+	if not _auto_next_pending or _paused:
 		return
 	_auto_next_pending = false
 	Game.next_challenge()
@@ -220,7 +231,7 @@ func _on_level_started(level_id: String, level_index: int, is_boss: bool) -> voi
 	_drive_in_group = level_id.get_slice(".", 2).to_int()
 	_is_boss = is_boss
 	_drive_points = 0
-	_hud.set_points(0)
+	_hud.reset_drive()
 
 
 func _on_challenge_created(challenge: Dictionary) -> void:
@@ -228,15 +239,15 @@ func _on_challenge_created(challenge: Dictionary) -> void:
 	if challenge["direction"] == SIGN_IT:
 		%FallbackBanner.hide()
 	_refresh_direction()
-	_hud.set_play(
-		_group_number,
-		_drive_in_group,
-		int(challenge["index_in_level"]) + 1,
-		int(challenge["level_size"])
-	)
 
 
 func _on_study_started(_challenge_id: String, seconds: float) -> void:
+	_hud.set_play(
+		_group_number,
+		_drive_in_group,
+		int(_challenge["index_in_level"]) + 1,
+		int(_challenge["level_size"])
+	)
 	_live = false
 	_accepted = ""
 	_refresh_accepted()
@@ -245,6 +256,8 @@ func _on_study_started(_challenge_id: String, seconds: float) -> void:
 	_bubble.hide_bubble()
 	_slots.visible = false
 	_pocket.visible = false
+	%InputPanel.hide()
+	%TimerPanel.hide()
 	_field.reset_formation()
 	_huddle.show_huddle(
 		_challenge["word"], seconds, _is_boss and int(_challenge["index_in_level"]) == 0
@@ -254,6 +267,9 @@ func _on_study_started(_challenge_id: String, seconds: float) -> void:
 func _on_live_started(_challenge_id: String, _seconds: float, bubble_style: String) -> void:
 	_live = true
 	_huddle.hide_view()
+	_field.start_live()
+	_hud.start_timer(_seconds)
+	%InputPanel.show()
 	var word: String = _challenge["word"]
 	if _challenge["direction"] == SIGN_IT:
 		_bubble.show_word(word)
@@ -268,6 +284,7 @@ func _on_live_started(_challenge_id: String, _seconds: float, bubble_style: Stri
 
 func _on_timer_ticked(_challenge_id: String, remaining_ratio: float) -> void:
 	_pocket.set_ratio(remaining_ratio)
+	_hud.set_timer(remaining_ratio)
 	_field.set_rush(1.0 - remaining_ratio)
 
 
@@ -314,6 +331,9 @@ func _on_challenge_succeeded(_challenge_id: String, result: Dictionary) -> void:
 	_field.throw(fast)
 	_drive_points += int(result["points"])
 	_hud.set_points(_drive_points)
+	_hud.mark_result(str(result["grade"]))
+	_hud.set_combo(int(result["combo"]))
+	%TimerPanel.hide()
 	_outcome.show_success(fast, int(result["points"]), int(result["combo"]))
 	_auto_next_pending = true
 	_auto_next_token += 1
@@ -329,6 +349,9 @@ func _on_challenge_failed(
 	_field.hide_audible()
 	_pocket.visible = false
 	_field.sack()
+	_hud.mark_result("fail")
+	_hud.set_combo(0)
+	%TimerPanel.hide()
 	_outcome.show_fail(reason, letters_correct, letters_total)
 
 
@@ -340,6 +363,7 @@ func _on_level_completed(_level_id: String, stars: int, coins: int, perfect: boo
 	_auto_next_pending = false
 	_drive_done = true
 	_slots.visible = false
+	%InputPanel.hide()
 	_outcome.show_drive_done(_drive_points, _drive < _level_ids.size(), stars, coins, perfect)
 
 
@@ -384,6 +408,12 @@ func _on_sign_it_unavailable(_reason: String) -> void:
 func _refresh_direction() -> void:
 	var signing: bool = _challenge.get("direction") == SIGN_IT
 	%DirectionLabel.text = "SIGN IT: sign the word" if signing else "READ IT: type the word"
+	%InputHint.text = (
+		"Sign each letter to the camera. Hold it steady until accepted."
+		if signing
+		else "Type each letter in order. Backspace to correct."
+	)
+	_huddle.set_challenge(_challenge)
 
 
 func _refresh_accepted() -> void:
