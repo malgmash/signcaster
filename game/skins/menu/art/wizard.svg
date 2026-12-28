@@ -1,0 +1,19 @@
+<svg viewBox="0 0 130 190" class="art art-wiz" xmlns="http://www.w3.org/2000/svg" width="130" height="190">
+
+  <path d="M28 180 Q36 112 50 94 L76 94 Q90 112 98 180 Z" fill="#6b3fd1" />
+  <path d="M28 180 Q63 168 98 180 Z" fill="#4e2aa6" />
+  <polygon points="52.0,134.0 53.6,137.8 57.7,138.1 54.6,140.8 55.5,144.9 52.0,142.7 48.5,144.9 49.4,140.8 46.3,138.1 50.4,137.8" fill="#ffcf4a" />
+  <polygon points="76.0,155.0 77.3,158.2 80.8,158.5 78.1,160.7 78.9,164.0 76.0,162.3 73.1,164.0 73.9,160.7 71.2,158.5 74.7,158.2" fill="#ffcf4a" />
+  <polygon points="66.0,114.0 67.1,116.5 69.8,116.8 67.7,118.6 68.4,121.2 66.0,119.8 63.6,121.2 64.3,118.6 62.2,116.8 64.9,116.5" fill="#ffcf4a" opacity=".8" />
+  <path d="M46 112 Q63 118 82 112" stroke="#ffcf4a" stroke-width="5" fill="none" stroke-linecap="round" />
+  <path d="M74 106 Q92 110 104 100" stroke="#6b3fd1" stroke-width="14" stroke-linecap="round" fill="none" />
+  <circle cx="106" cy="99" r="6.5" fill="#f2c9a0" />
+  <path d="M106 99 L121 80" stroke="#7a4a24" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M44 80 Q40 64 52 60 L76 60 Q86 64 82 82 Z" fill="#8a5a2b" />
+  <circle cx="63" cy="80" r="20" fill="#f2c9a0" />
+  <circle cx="57" cy="78" r="2.8" fill="#2a1a3a" />
+  <circle cx="70" cy="78" r="2.8" fill="#2a1a3a" />
+  <circle cx="52" cy="86" r="3.6" fill="#ff9fb0" opacity=".7" />
+  <circle cx="75" cy="86" r="3.6" fill="#ff9fb0" opacity=".7" />
+  <path d="M58 88 Q64 93 70 88" stroke="#2a1a3a" stroke-width="2.2" fill="none" stroke-linecap="round" />
+  </svg>

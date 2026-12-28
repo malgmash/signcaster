@@ -1,0 +1,392 @@
+[gd_resource type="Theme" load_steps=28 format=3]
+
+[ext_resource type="FontFile" path="res://ui/fonts/nunito/nunito.ttf" id="1"]
+[ext_resource type="FontFile" path="res://ui/fonts/fredoka/fredoka.ttf" id="2"]
+
+[ext_resource type="FontFile" path="res://ui/fonts/bebas_neue/bebas_neue.ttf" id="3"]
+
+; Godot uses numeric OpenType axis tags: 2003265652 = wght, 2003072104 = wdth.
+
+[sub_resource type="FontVariation" id="NunitoBlack"]
+base_font = ExtResource("1")
+variation_opentype = {2003265652: 900.0}
+
+[sub_resource type="FontVariation" id="NunitoBold"]
+base_font = ExtResource("1")
+variation_opentype = {2003265652: 700.0}
+
+[sub_resource type="FontVariation" id="NunitoExtraBold"]
+base_font = ExtResource("1")
+variation_opentype = {2003265652: 800.0}
+
+[sub_resource type="FontVariation" id="FredokaBold"]
+base_font = ExtResource("2")
+variation_opentype = {2003265652: 700.0, 2003072104: 100.0}
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.08)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.16)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.6)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.812, 0.29, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="Pill"]
+content_margin_left = 22.0
+content_margin_top = 9.0
+content_margin_right = 22.0
+content_margin_bottom = 9.0
+bg_color = Color(1, 1, 1, 0.06)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[sub_resource type="StyleBoxFlat" id="ActivePill"]
+content_margin_left = 22.0
+content_margin_top = 9.0
+content_margin_right = 22.0
+content_margin_bottom = 9.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[sub_resource type="StyleBoxFlat" id="Category"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_left = 22
+corner_radius_bottom_right = 22
+
+[sub_resource type="StyleBoxFlat" id="ActiveCategory"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.812, 0.29, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_left = 22
+corner_radius_bottom_right = 22
+
+[sub_resource type="StyleBoxFlat" id="Scroll"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="ScrollGrabber"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(1, 1, 1, 0.2)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="FontVariation" id="KickerFont"]
+base_font = ExtResource("1")
+variation_opentype = {2003265652: 900.0}
+spacing_glyph = 4
+
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+bg_color = Color(0,0,0,0)
+border_color = Color(1,1,1,0)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+shadow_color = Color(1,0.812,0.29,0.3)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="PrimaryFocus"]
+bg_color = Color(0,0,0,0)
+border_color = Color(1,1,1,1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+shadow_color = Color(1,0.812,0.29,0.45)
+shadow_size = 22
+shadow_offset = Vector2(0, 10)
+
+[sub_resource type="StyleBoxFlat" id="Ghost"]
+bg_color = Color(0,0,0,0)
+border_color = Color(1,1,1,0.14)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="Learn"]
+bg_color = Color(0.4,0.55,0.7,0.24)
+border_color = Color(0.624,0.969,0.902,0.4)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="ModeCard"]
+bg_color = Color(0.039,0.063,0.125,0.86)
+border_color = Color(1,1,1,0.14)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_left = 26
+corner_radius_bottom_right = 26
+
+[sub_resource type="StyleBoxFlat" id="QbFocus"]
+bg_color = Color(0.039,0.063,0.125,0.86)
+border_color = Color(0.231,0.878,0.541,1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_left = 26
+corner_radius_bottom_right = 26
+shadow_color = Color(0.231,0.878,0.541,0.18)
+shadow_size = 24
+shadow_offset = Vector2(0, 12)
+
+[sub_resource type="StyleBoxFlat" id="StoreButton"]
+bg_color = Color(1,0.812,0.29,0.14)
+border_color = Color(1,0.812,0.29,0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="StoreFocus"]
+bg_color = Color(1,0.812,0.29,0.26)
+border_color = Color(1,0.812,0.29,1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="Wallet"]
+bg_color = Color(0.039,0.063,0.125,0.86)
+border_color = Color(1,1,1,0.14)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[sub_resource type="StyleBoxFlat" id="WalletFocus"]
+bg_color = Color(0.039,0.063,0.125,0.86)
+border_color = Color(1,0.812,0.29,1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[resource]
+default_font = SubResource("NunitoBlack")
+default_font_size = 16
+Button/colors/font_color = Color(0.957, 0.965, 0.984, 1)
+Button/colors/font_hover_color = Color(0.957, 0.965, 0.984, 1)
+Button/colors/font_pressed_color = Color(0.957, 0.965, 0.984, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/pressed = SubResource("ButtonHover")
+Button/styles/focus = SubResource("ButtonHover")
+Button/styles/disabled = SubResource("Button")
+Label/colors/font_color = Color(0.957, 0.965, 0.984, 1)
+StoreTitle/base_type = &"Label"
+StoreTitle/fonts/font = SubResource("FredokaBold")
+StoreTitle/font_sizes/font_size = 38
+PreviewTitle/base_type = &"Label"
+PreviewTitle/fonts/font = SubResource("FredokaBold")
+PreviewTitle/font_sizes/font_size = 24
+Subtitle/base_type = &"Label"
+Subtitle/fonts/font = SubResource("NunitoExtraBold")
+Subtitle/font_sizes/font_size = 14
+Subtitle/colors/font_color = Color(0.667, 0.702, 0.784, 1)
+FinePrint/base_type = &"Label"
+FinePrint/fonts/font = SubResource("NunitoBold")
+FinePrint/font_sizes/font_size = 13
+FinePrint/colors/font_color = Color(0.796, 0.827, 0.902, 1)
+ToastLabel/base_type = &"Label"
+ToastLabel/fonts/font = SubResource("NunitoExtraBold")
+ToastLabel/colors/font_color = Color(0.078, 0.102, 0.2, 1)
+TabButton/base_type = &"Button"
+TabButton/styles/normal = SubResource("Pill")
+TabButton/styles/hover = SubResource("Pill")
+TabButton/styles/disabled = SubResource("Pill")
+TabButton/styles/focus = SubResource("Focus")
+TabButton/styles/pressed = SubResource("ActivePill")
+TabButton/styles/hover_pressed = SubResource("ActivePill")
+TabButton/colors/font_pressed_color = Color(0.078, 0.102, 0.2, 1)
+TabButton/colors/font_hover_pressed_color = Color(0.078, 0.102, 0.2, 1)
+CategoryButton/base_type = &"Button"
+CategoryButton/font_sizes/font_size = 14
+CategoryButton/styles/normal = SubResource("Category")
+CategoryButton/styles/hover = SubResource("ActiveCategory")
+CategoryButton/styles/pressed = SubResource("ActiveCategory")
+CategoryButton/styles/focus = SubResource("ActiveCategory")
+CategoryButton/styles/hover_pressed = SubResource("ActiveCategory")
+CategoryButton/colors/font_pressed_color = Color(1, 0.812, 0.29, 1)
+CategoryButton/colors/font_hover_pressed_color = Color(1, 0.812, 0.29, 1)
+VScrollBar/styles/scroll = SubResource("Scroll")
+VScrollBar/styles/grabber = SubResource("ScrollGrabber")
+VScrollBar/styles/grabber_highlight = SubResource("ScrollGrabber")
+VScrollBar/styles/grabber_pressed = SubResource("ScrollGrabber")
+
+TitleLogo/base_type = &"Label"
+TitleLogo/fonts/font = SubResource("FredokaBold")
+TitleLogo/font_sizes/font_size = 84
+TitleLogo/colors/font_shadow_color = Color(0,0,0,0.55)
+TitleLogo/constants/shadow_offset_y = 6
+TileLetter/base_type = &"Label"
+TileLetter/fonts/font = SubResource("FredokaBold")
+TileLetter/font_sizes/font_size = 34
+TileLetter/colors/font_color = Color(0.106,0.086,0.251,1)
+TitleKicker/base_type = &"Label"
+TitleKicker/fonts/font = SubResource("KickerFont")
+TitleKicker/font_sizes/font_size = 13
+TitleKicker/colors/font_color = Color(0.812,0.847,1,1)
+MenuBody/base_type = &"Label"
+MenuBody/fonts/font = SubResource("NunitoBold")
+MenuBody/font_sizes/font_size = 18
+MenuBody/colors/font_color = Color(0.875,0.894,0.949,1)
+QbHeading/base_type = &"Label"
+QbHeading/fonts/font = ExtResource("3")
+QbHeading/font_sizes/font_size = 48
+WizardHeading/base_type = &"Label"
+WizardHeading/fonts/font = SubResource("FredokaBold")
+WizardHeading/font_sizes/font_size = 40
+TitleButton/base_type = &"Button"
+TitleButton/font_sizes/font_size = 20
+PrimaryButton/base_type = &"Button"
+PrimaryButton/font_sizes/font_size = 20
+PrimaryButton/colors/font_color = Color(0.078,0.063,0.141,1)
+PrimaryButton/colors/font_focus_color = Color(0.078,0.063,0.141,1)
+PrimaryButton/colors/font_hover_color = Color(0.078,0.063,0.141,1)
+PrimaryButton/colors/font_pressed_color = Color(0.078,0.063,0.141,1)
+PrimaryButton/styles/normal = SubResource("Primary")
+PrimaryButton/styles/focus = SubResource("PrimaryFocus")
+PrimaryButton/styles/hover = SubResource("PrimaryFocus")
+PrimaryButton/styles/pressed = SubResource("PrimaryFocus")
+GhostButton/base_type = &"Button"
+GhostButton/font_sizes/font_size = 20
+GhostButton/styles/normal = SubResource("Ghost")
+LearnButton/base_type = &"Button"
+LearnButton/font_sizes/font_size = 20
+LearnButton/styles/disabled = SubResource("Learn")
+ModeCard/base_type = &"Button"
+ModeCard/styles/normal = SubResource("ModeCard")
+ModeCard/styles/disabled = SubResource("ModeCard")
+ModeCard/styles/hover = SubResource("QbFocus")
+ModeCard/styles/focus = SubResource("QbFocus")
+ModeCard/styles/pressed = SubResource("QbFocus")
+StoreButton/base_type = &"Button"
+StoreButton/font_sizes/font_size = 20
+StoreButton/styles/normal = SubResource("StoreButton")
+StoreButton/styles/hover = SubResource("StoreFocus")
+StoreButton/styles/pressed = SubResource("StoreFocus")
+StoreButton/styles/focus = SubResource("StoreFocus")
+WalletButton/base_type = &"Button"
+WalletButton/styles/normal = SubResource("Wallet")
+WalletButton/styles/hover = SubResource("WalletFocus")
+WalletButton/styles/focus = SubResource("WalletFocus")
+WalletButton/styles/pressed = SubResource("WalletFocus")
