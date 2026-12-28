@@ -24,6 +24,11 @@ arm, defender numerals and play diagram come from the same supplied artwork. The
 and striped sign-art placeholder frames reproduce the prototype CSS. These frames contain
 no handshape or sign illustration. Gameplay uses the same locally bundled fonts.
 
+Wizard gameplay reuses the prototype's forest, wizard, hat, wand-tip and monster layers.
+The open spellbook pages, purple thought bubble and Fredoka typography follow its CSS.
+Spell sparks use a simple project-made star shape. The existing striped placeholder cards
+contain no ASL art. All animation timing is decorative; the engine controls live progression.
+
 Godot adaptations split characters into layers, convert jersey numerals to paths, expand CSS
 patterns into SVG geometry, and recolor layers for the existing catalog. Font files are
 unmodified; their weights are selected through Godot FontVariation resources. Everything is

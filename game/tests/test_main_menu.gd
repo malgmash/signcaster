@@ -63,7 +63,7 @@ func test_mode_shortcuts_only_start_available_modes_from_mode_selection() -> voi
 	assert_eq(_view.destination, "")
 	_view.get_node("%PlayButton").pressed.emit()
 	_key(KEY_2)
-	assert_eq(_view.destination, "", "Wizard is not playable yet")
+	assert_eq(_view.destination, "res://skins/wizard/wizard_main.tscn")
 	_key(KEY_1)
 	assert_eq(_view.destination, "res://skins/qb/qb_main.tscn")
 	_view.destination = ""
@@ -123,7 +123,7 @@ func test_store_isolates_mode_shortcuts_and_keeps_its_own_escape_action() -> voi
 
 
 func test_unavailable_features_are_disabled_and_wallet_art_does_not_block_clicks() -> void:
-	for name: String in ["%WizardButton", "%LearnButton", "%SettingsButton"]:
+	for name: String in ["%LearnButton", "%SettingsButton"]:
 		assert_true(_view.get_node(name).disabled)
 	for decoration: Control in _view.get_node("%Coins").get_children():
 		assert_eq(decoration.mouse_filter, Control.MOUSE_FILTER_IGNORE)
@@ -144,4 +144,16 @@ func test_freeing_menu_disconnects_events_and_restores_system_cursor() -> void:
 	_view.set_script(MenuSpy)
 	add_child(_view)
 	assert_eq(_view.get_node("%Coins").get_amount(), 10)
+	assert_signal_not_emitted(EventBus, "session_started")
+
+
+func test_wizard_button_and_arrow_focus_use_the_available_mode() -> void:
+	_view.get_node("%PlayButton").pressed.emit()
+	assert_false(_view.get_node("%WizardButton").disabled)
+	_key(KEY_RIGHT)
+	assert_true(_view.get_node("%WizardButton").has_focus())
+	_key(KEY_LEFT)
+	assert_true(_view.get_node("%QbButton").has_focus())
+	_view.get_node("%WizardButton").pressed.emit()
+	assert_eq(_view.destination, "res://skins/wizard/wizard_main.tscn")
 	assert_signal_not_emitted(EventBus, "session_started")

@@ -7,8 +7,8 @@ without the tracker, challenges use Read it. M5 tracker work stays with its owne
 
 1. Watch the stadium/forest backdrop, floating SIGN tiles and character loops. The QB throws
    after recovering from the tackle; the wizard's hat flies off, then the spell flips the monster.
-2. Choose **Play** to see the two mode cards. Wizard, Learn to Sign and Settings are marked
-   as unavailable. QB is playable. Use Tab and Enter/Space, or press 1 on mode selection.
+2. Choose **Play** to see the two mode cards. Learn to Sign and Settings are marked
+   as unavailable. QB and Wizard are playable. Use Tab and Enter/Space, or press 1 on mode selection.
 3. Choose **Store**, click the wallet, or press S. The locker room opens without starting a
    drive. On fresh progress the wallet is zero, so paid items explain how many coins are needed.
 4. Press Esc in the store. It returns to mode selection with Store focused. Press Esc again

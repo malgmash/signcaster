@@ -1,0 +1,119 @@
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://skins/wizard/scripts/spellbook.gd" id="1"]
+[ext_resource type="Texture2D" path="res://skins/wizard/art/spellbook.svg" id="2"]
+[ext_resource type="FontVariation" path="res://skins/wizard/wizard_font.tres" id="3"]
+[sub_resource type="StyleBoxTexture" id="Book"]
+texture = ExtResource("2")
+[node name="Spellbook" type="Control"]
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+visible = false
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.016,0.027,0.063,0.5)
+mouse_filter = 0
+
+[node name="Book" type="Panel" parent="."]
+layout_mode = 0
+mouse_filter = 2
+unique_name_in_owner = true
+offset_left = 230.0
+offset_top = 150.0
+offset_right = 1050.0
+offset_bottom = 570.0
+theme_override_styles/panel = SubResource("Book")
+
+[node name="WaveLabel" type="Label" parent="Book"]
+layout_mode = 0
+mouse_filter = 2
+unique_name_in_owner = true
+offset_left = 30.0
+offset_top = 72.0
+offset_right = 380.0
+offset_bottom = 112.0
+text = "WAVE 1 SPELL"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.541,0.392,0.847,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="WordLabel" type="Label" parent="Book"]
+layout_mode = 0
+mouse_filter = 2
+unique_name_in_owner = true
+offset_left = 30.0
+offset_top = 118.0
+offset_right = 380.0
+offset_bottom = 242.0
+text = ""
+theme_override_font_sizes/font_size = 100
+theme_override_colors/font_color = Color(0.353,0.204,0.769,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Note" type="Label" parent="Book"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 32.0
+offset_top = 258.0
+offset_right = 378.0
+offset_bottom = 310.0
+text = "Take your time. Look at each sign."
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.416,0.353,0.522,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Signs" type="HFlowContainer" parent="Book"]
+layout_mode = 0
+mouse_filter = 2
+unique_name_in_owner = true
+offset_left = 444.0
+offset_top = 44.0
+offset_right = 786.0
+offset_bottom = 252.0
+alignment = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Instruction" type="Label" parent="Book"]
+layout_mode = 0
+mouse_filter = 2
+unique_name_in_owner = true
+offset_left = 444.0
+offset_top = 260.0
+offset_right = 786.0
+offset_bottom = 320.0
+text = ""
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.357,0.29,0.47,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ReadyButton" type="Button" parent="Book"]
+layout_mode = 0
+mouse_filter = 2
+unique_name_in_owner = true
+offset_left = 452.0
+offset_top = 332.0
+offset_right = 778.0
+offset_bottom = 388.0
+mouse_filter = 0
+focus_mode = 2
+text = "I'm ready!   Enter"
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 22

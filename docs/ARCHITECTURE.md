@@ -276,10 +276,19 @@ Pausing conceals study answers and results and freezes their animation; the paus
 stays reachable above the study/result overlays. If the success timer expires during pause,
 the celebration waits for the player to continue after resuming.
 
+Wizard gameplay uses the same stage layout with the prototype forest, layered wizard and
+fluffy monster. Spellbook study is untimed, with an explicit ready button. The shared engine's
+Wizard configuration supplies slower timers, kid-safe words and a persistent memory bubble.
+Timer events move the monster; sparkles, poof and flying-hat reactions are cosmetic only.
+Boss appearance follows the engine's boss levels, with six waves, rather than adding a boss
+to every path's last wave. Result slots, points, stars and coins follow the same contracts as
+QB. Pausing conceals the spellbook/bubble/results and freezes character and effect animations.
+The Wizard shop is a separate follow-up pass. See M9_PLAYTEST.md.
+
 The main menu ports the supplied prototype's title screen and mode selection. The title
 uses the original character layers, seven/eight-second animation tracks, moving stadium/forest
-backdrop and local fonts. Play opens mode selection; choosing QB changes scenes, and the QB
-skin starts its own session. Browsing menus never starts or advances a session. Wizard mode,
+backdrop and local fonts. Play opens mode selection; choosing QB or Wizard changes scenes, and the selected
+skin starts its own session. Browsing menus never starts or advances a session.
 Learn to Sign and Settings are visibly unavailable pending their own milestones/design work.
 The wallet reads Game and listens to coins_changed. Store and the wallet button open the
 existing locker room; closing it restores mode selection and keyboard focus. The menu blocks
