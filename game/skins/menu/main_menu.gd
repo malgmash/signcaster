@@ -1,24 +1,117 @@
 extends Control
-## The main menu: pick a mode. Wizard mode is off until M9. F9 opens the debug skin.
-##
-## The QB skin starts its own session, so the menu only changes scenes.
+## Title, mode selection and the existing locker room. Only a game skin starts a session.
 
 const QB_SCENE: String = "res://skins/qb/qb_main.tscn"
 const DEBUG_SCENE: String = "res://skins/debug/debug_main.tscn"
+const STAGE_SIZE: Vector2 = Vector2(1280, 720)
+
+var _screen: String = "title"
+var _leaving: bool = false
+
+@onready var _cursor: Control = %MenuCursor
+@onready var _locker: Control = %LockerRoom
 
 
 func _ready() -> void:
-	%QbButton.pressed.connect(_go_to.bind(QB_SCENE))
+	resized.connect(_fit_stage)
+	%PlayButton.pressed.connect(_navigate.bind(_show_modes))
+	%BackButton.pressed.connect(_navigate.bind(_show_title))
+	%QbButton.pressed.connect(_navigate.bind(_go_to.bind(QB_SCENE)))
+	%StoreButton.pressed.connect(_navigate.bind(_open_store))
+	%WalletButton.pressed.connect(_navigate.bind(_open_store))
 	%QuitButton.pressed.connect(get_tree().quit)
+	_locker.closed.connect(_store_closed)
+	EventBus.coins_changed.connect(_on_coins_changed)
+	%Coins.set_amount(Game.get_coin_balance())
+	for decoration: Control in %Coins.get_children():
+		decoration.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fit_stage()
+	_show_title()
+
+
+func _exit_tree() -> void:
+	if EventBus.coins_changed.is_connected(_on_coins_changed):
+		EventBus.coins_changed.disconnect(_on_coins_changed)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo or _leaving or _cursor.busy or _locker.visible:
+		return
+	if key.keycode == KEY_F9:
+		get_viewport().set_input_as_handled()
+		_go_to(DEBUG_SCENE)
+	elif _screen == "modes":
+		_handle_modes_key(key)
+	elif key.keycode == KEY_UP or key.keycode == KEY_DOWN:
+		get_viewport().set_input_as_handled()
+		if %PlayButton.has_focus():
+			%QuitButton.grab_focus()
+		else:
+			%PlayButton.grab_focus()
+
+
+func _handle_modes_key(key: InputEventKey) -> void:
+	if key.keycode not in [KEY_ESCAPE, KEY_S, KEY_1, KEY_KP_1, KEY_LEFT, KEY_RIGHT]:
+		return
+	# Changing scenes detaches this menu immediately, so consume the key first.
+	get_viewport().set_input_as_handled()
+	match key.keycode:
+		KEY_ESCAPE:
+			_show_title()
+		KEY_S:
+			_open_store()
+		KEY_1, KEY_KP_1:
+			_go_to(QB_SCENE)
+		KEY_LEFT, KEY_RIGHT:
+			%QbButton.grab_focus()
+
+
+func _navigate(action: Callable) -> void:
+	if not _leaving:
+		_cursor.travel(action)
+
+
+func _show_title() -> void:
+	_screen = "title"
+	%TitleScreen.show()
+	%ModesScreen.hide()
+	%PlayButton.grab_focus()
+
+
+func _show_modes() -> void:
+	_screen = "modes"
+	%TitleScreen.hide()
+	%ModesScreen.show()
 	%QbButton.grab_focus()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F9:
-		get_viewport().set_input_as_handled()
-		_go_to(DEBUG_SCENE)
+func _open_store() -> void:
+	if _screen != "modes" or _locker.visible:
+		return
+	%Presentation.hide()
+	%Backdrop.hide()
+	_locker.open()
+
+
+func _store_closed() -> void:
+	%Presentation.show()
+	%Backdrop.show()
+	%StoreButton.grab_focus()
+
+
+func _on_coins_changed(balance: int, _delta: int, _reason: String) -> void:
+	%Coins.set_amount(balance, %ModesScreen.is_visible_in_tree())
+
+
+func _fit_stage() -> void:
+	var factor: float = minf(size.x / STAGE_SIZE.x, size.y / STAGE_SIZE.y)
+	%Stage.scale = Vector2.ONE * factor
+	%Stage.position = (size - STAGE_SIZE * factor) / 2.0
 
 
 func _go_to(scene_path: String) -> void:
+	if _leaving:
+		return
+	_leaving = true
 	get_tree().change_scene_to_file(scene_path)

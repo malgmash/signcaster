@@ -249,7 +249,18 @@ A skin is a scene tree under `skins/<id>/` with a root script that:
 
 The debug skin implements every signal with plain labels. If the debug skin cannot show a feature, the feature is not done.
 
-The QB locker room opens from a completed drive and closes back to the same results. Its
+The main menu ports the supplied prototype's title screen and mode selection. The title
+uses the original character layers, seven/eight-second animation tracks, moving stadium/forest
+backdrop and local fonts. Play opens mode selection; choosing QB changes scenes, and the QB
+skin starts its own session. Browsing menus never starts or advances a session. Wizard mode,
+Learn to Sign and Settings are visibly unavailable pending their own milestones/design work.
+The wallet reads Game and listens to coins_changed. Store and the wallet button open the
+existing locker room; closing it restores mode selection and keyboard focus. The menu blocks
+its navigation shortcuts while the store is open. F9 still opens the debug skin.
+Pointer navigation uses the prototype's brief wand-smoke transition; keyboard navigation is
+immediate. The menu restores the previous system cursor mode on focus loss and scene exit.
+
+The QB locker room opens from mode selection or a completed drive and closes back to its caller. Its
 controller uses only Game and EventBus; item cards, previews and the shared coin counter
 receive data through methods. Previewing changes no inventory. Buying and equipping are
 separate actions. Equipment updates the field and huddle immediately, while the engine

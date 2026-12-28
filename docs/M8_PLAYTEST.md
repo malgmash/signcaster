@@ -1,7 +1,25 @@
 # M8 coins and QB locker room playtest
 
-Open `game/project.godot` in Godot and run the project. Choose QB. A webcam is not needed:
+Open `game/project.godot` in Godot and run the project. Choose Play, then QB. A webcam is not needed:
 without the tracker, challenges use Read it. M5 tracker work stays with its owner.
+
+## Title screen and mode selection
+
+1. Watch the stadium/forest backdrop, floating SIGN tiles and character loops. The QB throws
+   after recovering from the tackle; the wizard's hat flies off, then the spell flips the monster.
+2. Choose **Play** to see the two mode cards. Wizard, Learn to Sign and Settings are marked
+   as unavailable. QB is playable. Use Tab and Enter/Space, or press 1 on mode selection.
+3. Choose **Store**, click the wallet, or press S. The locker room opens without starting a
+   drive. On fresh progress the wallet is zero, so paid items explain how many coins are needed.
+4. Press Esc in the store. It returns to mode selection with Store focused. Press Esc again
+   to return to the title. F9 opens the debug skin outside the store.
+5. Pointer navigation shows sparks and a brief smoke transition. Keyboard navigation is
+   immediate. Move outside the game window or enter QB and check that the normal cursor returns.
+6. Resize the window, including a taller shape. The 1280x720 layout stays centered and scales
+   to fit. Check that headings, cards and buttons stay readable on both laptops.
+
+After earning coins in QB, return to the menu and open Store again. The wallet and equipment
+must remain available, and buying/equipping must work without starting another drive.
 
 ## Earn coins quickly
 
@@ -63,6 +81,8 @@ Mounted-scene tests cover earning 355 coins, preview/buy/equip, the next-drive j
 and insufficient-funds messages, filtering, store keyboard isolation, replay versus retry,
 all six equipment slots, and unchanged gameplay settings. Core tests cover duplicate buys,
 overspending, unlock boundaries, reward totals and serialization.
+Mounted menu tests cover title/mode navigation, focus restoration, unavailable features,
+menu-store purchase/equip, shortcut isolation and cursor restoration on menu exit.
 
 ## Human acceptance checklist
 
@@ -80,6 +100,9 @@ overspending, unlock boundaries, reward totals and serialization.
   Final catalog PNGs are still pending, so the validator's 24 missing-art warnings remain
   expected. The original sibling `../ui-concept/` remains separate and unchanged.
 - Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
+- The title and mode cards use prototype art. QB gameplay scenes still use their existing
+  presentation. Learn to Sign requires a separate design pass; Settings and reduced-motion
+  controls are still pending. The prototype's title loops currently play continuously.
 - Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
 - Merge the economy/store core PR before the locker-room PR. Both target `main`; keep the UI
   draft until the core is merged and the branch includes the updated main history.

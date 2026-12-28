@@ -7,12 +7,19 @@ Only add assets whose license allows use in a game. See CONTRIBUTING.md, "Assets
 | --- | --- | --- | --- |
 | Nunito variable font | The Nunito Project Authors | SIL Open Font License 1.1, bundled at `ui/fonts/nunito/OFL.txt` | [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/nunito) |
 | Fredoka variable font | The Fredoka Project Authors | SIL Open Font License 1.1, bundled at `ui/fonts/fredoka/OFL.txt` | [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/fredoka) |
+| Bebas Neue font | Dharma Type | SIL Open Font License 1.1, bundled at `ui/fonts/bebas_neue/OFL.txt` | [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/bebasneue) |
 
 The locker-room QB and football vectors come from the team's supplied sibling
 `ui-concept/art.js`. Stadium geometry, store styling and the coin come from that prototype's
 `style.css`. These are project artwork, with the overall project license still to be decided.
 
-Godot adaptations split the QB into layers, convert its jersey numeral to paths, expand CSS
+The title and mode-selection character layers, tree vectors and wand are exported from the
+same prototype's `art.js` and `cursor.js` into `skins/menu/art/`. Its CSS supplies the layout,
+colors, backdrop motion, title keyframes and mode-card animations. The exported motion tracks
+live in `skins/menu/menu_motion.gd`; they animate decoration only. The original sibling
+prototype is unchanged. No sign handshapes or sign demonstrations are added.
+
+Godot adaptations split characters into layers, convert jersey numerals to paths, expand CSS
 patterns into SVG geometry, and recolor layers for the existing catalog. Font files are
 unmodified; their weights are selected through Godot FontVariation resources. Everything is
 bundled locally. The game makes no requests to Google Fonts or other external services.

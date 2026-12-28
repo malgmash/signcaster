@@ -1,0 +1,16 @@
+<svg viewBox="0 0 130 160" class="art art-def" xmlns="http://www.w3.org/2000/svg" width="130" height="160">
+  <rect x="62" y="102" width="16" height="44" rx="7" fill="#c3ccd6" transform="rotate(16 70 102)" />
+  <rect x="80" y="102" width="16" height="44" rx="7" fill="#aab4bf" transform="rotate(-8 88 102)" />
+  <rect x="44" y="140" width="24" height="10" rx="5" fill="#1b1f2a" />
+  <rect x="86" y="142" width="24" height="10" rx="5" fill="#1b1f2a" />
+  <path d="M52 114 L40 66 Q64 50 92 58 L104 110 Q78 122 52 114Z" fill="#2453c9" />
+  <ellipse cx="66" cy="62" rx="30" ry="11" fill="#2f63e0" transform="rotate(-12 66 62)" />
+  <path d="M46 72 Q30 80 14 76" stroke="#2453c9" stroke-width="12" stroke-linecap="round" fill="none" />
+  <path d="M54 82 Q38 94 20 94" stroke="#2453c9" stroke-width="12" stroke-linecap="round" fill="none" />
+  <circle cx="12" cy="76" r="6.5" fill="#8a5a3c" />
+  <circle cx="18" cy="94" r="6.5" fill="#8a5a3c" />
+  <circle cx="38" cy="46" r="22" fill="#b8c2cc" />
+  <path d="M30 32 Q40 24 54 30" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" stroke-opacity=".5" />
+  <circle cx="45" cy="52" r="5" fill="#7d8894" />
+  <path d="M24 42 H12 M24 53 H12 M14 36 V58" stroke="#2453c9" stroke-width="3.2" stroke-linecap="round" fill="none" />
+</svg>
