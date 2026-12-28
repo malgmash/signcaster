@@ -297,3 +297,17 @@ func test_daily_cannot_replace_an_active_normal_challenge() -> void:
 	assert_false(Game.start_daily("qb"))
 	assert_eq(ChallengeManager.get_challenge(), original)
 	assert_false(DailyChallenge.get_state("qb")["active"])
+
+
+func test_starting_a_normal_level_after_a_daily_miss_abandons_the_daily() -> void:
+	Game.request_daily("qb")
+	Game.start_session("qb")
+	Game.start_daily("qb")
+	Game.skip_study()
+	Game.give_up()
+	Game.start_level("qb.group_1.1")
+	assert_false(DailyChallenge.get_state("qb")["active"])
+	assert_true(DailyChallenge.get_state("qb")["available"])
+	assert_eq(DailyChallenge.get_state("qb")["days"], 0)
+	assert_eq(Economy.get_balance(), 0)
+	assert_eq(ChallengeManager.get_debug_state()["level_id"], "qb.group_1.1")

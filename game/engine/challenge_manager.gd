@@ -147,6 +147,7 @@ func _begin_level(level_id: String, tier: Dictionary, words: Array[Dictionary]) 
 	_level_coins = 0
 	_level_points = 0
 	if _daily_date.is_empty():
+		DailyChallenge.cancel_active()
 		Economy.record_reached(level_id)
 	_used_words.clear()
 	for entry: Dictionary in _level_words:
