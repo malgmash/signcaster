@@ -84,6 +84,19 @@ overspending, unlock boundaries, reward totals and serialization.
 Mounted menu tests cover title/mode navigation, focus restoration, unavailable features,
 menu-store purchase/equip, shortcut isolation and cursor restoration on menu exit.
 
+## QB field and huddle visual pass
+
+1. Choose Play, then QB. Check the green huddle card, play diagram, letter captions and circular
+   countdown. Press Enter or Space, or click Break huddle, to snap.
+2. Check the side-view QB and three defenders, thought bubble, top pocket timer and bottom
+   letter slots. Correct letters show a check; a wrong letter flashes a cross without adding it.
+3. Press Esc or click the pause button. The pocket, rush, bubble and study countdown must stop.
+   Resume and verify that the remaining time continues from where it stopped.
+4. Let a play fail, then press R. Its marker returns to the current play, with no extra slot.
+   Finish the retry and check that the same marker becomes a check.
+5. Reach a six-play boss drive and check all six markers. Resize the window to a small or tall
+   shape; the entire stage should stay centered and readable. Equipment stays visible in play.
+
 ## Human acceptance checklist
 
 - [ ] Earn coins, buy the retro jersey, see it on the QB in the next drive.
@@ -100,8 +113,9 @@ menu-store purchase/equip, shortcut isolation and cursor restoration on menu exi
   Final catalog PNGs are still pending, so the validator's 24 missing-art warnings remain
   expected. The original sibling `../ui-concept/` remains separate and unchanged.
 - Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
-- The title and mode cards use prototype art. QB gameplay scenes still use their existing
-  presentation. Learn to Sign requires a separate design pass; Settings and reduced-motion
+- The title, mode cards, QB field, huddle and HUD use prototype art and layout. Results and
+  pause presentation are the next visual pass. Learn to Sign requires a separate design pass;
+  Settings and reduced-motion
   controls are still pending. The prototype's title loops currently play continuously.
 - Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
 - Merge the economy/store core PR before the locker-room PR. Both target `main`; keep the UI

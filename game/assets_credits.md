@@ -19,6 +19,11 @@ colors, backdrop motion, title keyframes and mode-card animations. The exported 
 live in `skins/menu/menu_motion.gd`; they animate decoration only. The original sibling
 prototype is unchanged. No sign handshapes or sign demonstrations are added.
 
+The QB field reuses those character and stadium assets. Its separate throwing arm, retro
+arm, defender numerals and play diagram come from the same supplied artwork. The huddle card
+and striped sign-art placeholder frames reproduce the prototype CSS. These frames contain
+no handshape or sign illustration. Gameplay uses the same locally bundled fonts.
+
 Godot adaptations split characters into layers, convert jersey numerals to paths, expand CSS
 patterns into SVG geometry, and recolor layers for the existing catalog. Font files are
 unmodified; their weights are selected through Godot FontVariation resources. Everything is

@@ -99,6 +99,7 @@ Rules:
 | `end_session(reason: String) -> void` | Stop the current session without grading an unfinished challenge and idle the tracker. `"quit"` for returning to the menu, `"exit"` when closing the game |
 | `start_level(level_id: String) -> void` | Begin a level |
 | `get_level_ids(mode: String) -> PackedStringArray` | Configured levels in play order |
+| `get_scoring_rules() -> Dictionary` | Detached scoring config for HUD fast markers and combo multipliers. Does not calculate or award results |
 | `get_debug_state() -> Dictionary` | Detached snapshot: `level_id`, `tier_id`, `live_seconds`, `factor`, `recent_results`, and `progress` (`session_count`, `words` in the save format) |
 | `submit_typed_letter(letter: String) -> void` | Read it input |
 | `delete_typed_letter() -> void` | Read it backspace |

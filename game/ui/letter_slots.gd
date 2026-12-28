@@ -17,6 +17,11 @@ const CORNER_RADIUS: int = 6
 @export var slot_color: Color = Color(0.1, 0.12, 0.16, 0.85)
 @export var filled_color: Color = Color(0.2, 0.55, 0.3, 0.95)
 @export var reject_color: Color = Color(0.85, 0.2, 0.2, 0.95)
+@export var corner_radius: int = CORNER_RADIUS
+@export var border_color: Color = Color.TRANSPARENT
+@export var status_marks: bool = false
+@export var slot_font: Font
+@export var font_size: int = 0
 
 var _slots: Array[Label] = []
 var _shake: Tween = null
@@ -34,10 +39,22 @@ func setup(length: int) -> void:
 		slot.custom_minimum_size = slot_size
 		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		slot.add_theme_font_size_override("font_size", int(slot_size.y * FONT_SHARE))
+		var pixels: int = font_size if font_size > 0 else int(slot_size.y * FONT_SHARE)
+		slot.add_theme_font_size_override("font_size", pixels)
+		if slot_font != null:
+			slot.add_theme_font_override("font", slot_font)
 		slot.add_theme_stylebox_override("normal", _box(slot_color))
 		add_child(slot)
 		_slots.append(slot)
+		if status_marks:
+			var mark: Label = Label.new()
+			mark.name = "Mark"
+			mark.position = Vector2(slot_size.x - 12, -8)
+			mark.size = Vector2(22, 22)
+			mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mark.add_theme_font_size_override("font_size", 13)
+			mark.hide()
+			slot.add_child(mark)
 
 
 ## Shows [param letter] in slot [param index].
@@ -46,6 +63,7 @@ func set_letter(index: int, letter: String) -> void:
 		return
 	_slots[index].text = letter
 	_slots[index].add_theme_stylebox_override("normal", _box(filled_color))
+	_mark(_slots[index], char(10003), filled_color)
 
 
 ## Empties slot [param index] and every slot after it.
@@ -53,6 +71,7 @@ func clear_from(index: int) -> void:
 	for i: int in range(maxi(index, 0), _slots.size()):
 		_slots[i].text = EMPTY_TEXT
 		_slots[i].add_theme_stylebox_override("normal", _box(slot_color))
+		_mark(_slots[i], "", slot_color)
 
 
 ## A wrong letter for slot [param index]: flash it red and shake the row.
@@ -60,6 +79,7 @@ func reject(index: int) -> void:
 	if index >= 0 and index < _slots.size():
 		var slot: Label = _slots[index]
 		slot.add_theme_stylebox_override("normal", _box(reject_color))
+		_mark(slot, char(10007), reject_color)
 		get_tree().create_timer(FLASH_SECONDS).timeout.connect(_unflash.bind(slot))
 	_start_shake()
 
@@ -67,6 +87,7 @@ func reject(index: int) -> void:
 func _unflash(slot: Label) -> void:
 	if is_instance_valid(slot) and slot.text == EMPTY_TEXT:
 		slot.add_theme_stylebox_override("normal", _box(slot_color))
+		_mark(slot, "", slot_color)
 
 
 func _start_shake() -> void:
@@ -83,5 +104,16 @@ func _start_shake() -> void:
 func _box(color: Color) -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = color
-	box.set_corner_radius_all(CORNER_RADIUS)
+	box.set_corner_radius_all(corner_radius)
+	box.set_border_width_all(3)
+	box.border_color = border_color
 	return box
+
+
+func _mark(slot: Label, caption: String, color: Color) -> void:
+	if not status_marks:
+		return
+	var mark: Label = slot.get_node("Mark")
+	mark.text = caption
+	mark.visible = not caption.is_empty()
+	mark.add_theme_stylebox_override("normal", _box(color))

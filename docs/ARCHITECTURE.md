@@ -249,6 +249,15 @@ A skin is a scene tree under `skins/<id>/` with a root script that:
 
 The debug skin implements every signal with plain labels. If the debug skin cannot show a feature, the feature is not done.
 
+QB gameplay uses the prototype's fixed 1280x720 stage, side-view stadium, layered equipped QB,
+three rushing defenders, huddle play card, thought bubble and bottom input panel. The stage
+scales and centers to fit the window. The engine's timer events drive both the pocket display
+and rush position. Study-ring animation pauses with the engine and never advances a challenge.
+HUD markers use the actual challenge count; retrying resets the existing slot's marker.
+`Game.get_scoring_rules()` supplies a detached copy for the fast marker and combo display.
+The shared letter slots offer optional font, border and status-mark styling. Sign cards remain
+explicit placeholders, and Read it bubbles never expose their letter captions.
+
 The main menu ports the supplied prototype's title screen and mode selection. The title
 uses the original character layers, seven/eight-second animation tracks, moving stadium/forest
 backdrop and local fonts. Play opens mode selection; choosing QB changes scenes, and the QB

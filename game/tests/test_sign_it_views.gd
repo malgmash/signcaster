@@ -140,8 +140,8 @@ func test_qb_boss_intro_hud_and_stars_follow_the_selected_level() -> void:
 	Game.give_up()
 	Game.start_level("qb.group_2.4")
 	assert_eq(_view.get_node("%HuddleView/PlayCard/Rows/Header").text, "Two-minute drill!")
-	assert_string_contains(_view.get_node("%Hud/DriveLabel").text, "Group 2    Drive 4")
-	assert_string_contains(_view.get_node("%Hud/DriveLabel").text, "Play 1 of 6")
+	assert_string_contains(_view.get_node("%Hud/DriveLabel").text, "DRIVE 4")
+	assert_string_contains(_view.get_node("%Hud/DriveLabel").text, "PLAY 1 OF 6")
 	for _i: int in range(6):
 		Game.skip_study()
 		Game.give_up()
@@ -149,9 +149,7 @@ func test_qb_boss_intro_hud_and_stars_follow_the_selected_level() -> void:
 	assert_string_contains(_view.get_node("%OutcomeView").get_node("%Detail").text, "1 / 3 stars")
 	_view._on_next_drive_pressed()
 	assert_eq(Game.get_debug_state()["level_id"], "qb.group_3.1")
-	assert_eq(
-		_view.get_node("%HuddleView/PlayCard/Rows/Header").text, "PLAY CALL: remember this word"
-	)
+	assert_eq(_view.get_node("%HuddleView/PlayCard/Rows/Header").text, "HUDDLE")
 
 
 func test_qb_audible_replaces_slots_shouts_and_hides_on_the_engine_deadline() -> void:
@@ -168,7 +166,7 @@ func test_qb_audible_replaces_slots_shouts_and_hides_on_the_engine_deadline() ->
 	Clock.advance(4.5)
 	ChallengeManager.tick()
 	var changed: String = ChallengeManager.get_challenge()["word"]
-	var field: Node2D = _view.get_node("Field")
+	var field: Node2D = _view.get_node("%Field")
 	assert_ne(changed, original)
 	assert_string_contains(field._shout.text, changed)
 	assert_true(field._point.visible)
@@ -234,3 +232,79 @@ func test_qb_navigates_the_whole_season_through_next_drive() -> void:
 			_view._on_next_drive_pressed()
 	assert_eq(ChallengeManager.get_state(), "level_done")
 	assert_false(_view.get_node("%OutcomeView").get_node("%NextDriveButton").visible)
+
+
+func test_qb_timer_rush_and_pause_follow_engine_time() -> void:
+	_mount(QbScene)
+	Game.skip_study()
+	var seconds: float = ChallengeManager.get_challenge()["live_seconds"]
+	Clock.advance(seconds / 4.0)
+	ChallengeManager.tick()
+	assert_eq(_view.get_node("%SecondsLabel").text, "%.1f s" % (seconds * 0.75))
+	assert_almost_eq(_view.get_node("%Field")._rush, 0.25, 0.001)
+	Game.set_paused(true)
+	Clock.advance(50.0)
+	ChallengeManager.tick()
+	assert_almost_eq(_view.get_node("%Field")._rush, 0.25, 0.001)
+	Game.set_paused(false)
+	Clock.advance(seconds / 4.0)
+	ChallengeManager.tick()
+	assert_almost_eq(_view.get_node("%Field")._rush, 0.5, 0.001)
+	assert_eq(_view.get_node("%PocketTimer").value, 0.5)
+
+
+func test_qb_markers_replace_failed_retry_and_use_actual_boss_size() -> void:
+	_mount(QbScene)
+	Game.skip_study()
+	Game.give_up()
+	Game.start_level("qb.group_2.4")
+	var dots: HBoxContainer = _view.get_node("%Hud/Dots")
+	assert_eq(dots.get_child_count(), 6)
+	Game.skip_study()
+	Game.give_up()
+	assert_eq(dots.get_child(0).text, char(10007))
+	Game.set_paused(true)
+	var retry: InputEventKey = InputEventKey.new()
+	retry.keycode = KEY_R
+	retry.unicode = 82
+	_view._handle_key(retry)
+	assert_eq(dots.get_child(0).text, char(10007), "Pause must block retry navigation")
+	Game.set_paused(false)
+	Game.retry()
+	assert_eq(dots.get_child_count(), 6)
+	assert_eq(dots.get_child(0).text, "1")
+	Game.skip_study()
+	var challenge: Dictionary = ChallengeManager.get_challenge()
+	for letter: String in challenge["word"]:
+		if challenge["direction"] == "sign_it":
+			ChallengeManager.on_signed_letter(letter)
+		else:
+			Game.submit_typed_letter(letter)
+	assert_eq(dots.get_child(0).text, char(10003))
+	assert_eq(dots.get_child_count(), 6)
+	_view._auto_next()
+	assert_eq(dots.get_child(0).text, char(10003))
+	assert_eq(dots.get_child(1).text, "2")
+
+
+func test_qb_long_word_fits_stage_and_read_it_never_labels_signs() -> void:
+	_mount(QbScene)
+	var huddle: Control = _view.get_node("%HuddleView")
+	huddle.show_huddle("NOTEBOOK", 6.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var signs: HBoxContainer = huddle.get_node("%Signs")
+	assert_eq(signs.get_child_count(), 8)
+	assert_lt(signs.get_child(7).get_rect().end.x, signs.size.x + 1.0)
+	var bubble: Control = _view.get_node("%MemoryBubble")
+	bubble.show_signs("NOTEBOOK")
+	await get_tree().process_frame
+	for card: Control in bubble.get_node("Content/Signs").get_children():
+		assert_eq(card.get_node("Corner").text, "")
+	assert_lte(bubble.size.x, 640.0)
+	_view.size = Vector2(1280, 900)
+	_view._resize_stage()
+	assert_eq(_view.get_node("%Stage").position, Vector2(0, 90))
+	_view.size = Vector2(960, 540)
+	_view._resize_stage()
+	assert_eq(_view.get_node("%Stage").scale, Vector2(0.75, 0.75))
