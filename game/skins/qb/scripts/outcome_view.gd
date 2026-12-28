@@ -8,6 +8,7 @@ signal retry_pressed
 signal next_play_pressed
 signal next_drive_pressed
 signal menu_pressed
+signal store_pressed
 
 const FAST_BANNER: String = "TOUCHDOWN!"
 const SLOW_BANNER: String = "SHORT GAIN"
@@ -33,6 +34,8 @@ const POP_SECONDS: float = 0.3
 @onready var _next_play: Button = %NextPlayButton
 @onready var _next_drive: Button = %NextDriveButton
 @onready var _menu: Button = %MenuButton
+@onready var _store: Button = %StoreButton
+@onready var _earned: HBoxContainer = %EarnedCoins
 
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func _ready() -> void:
 	_next_play.pressed.connect(next_play_pressed.emit)
 	_next_drive.pressed.connect(next_drive_pressed.emit)
 	_menu.pressed.connect(menu_pressed.emit)
+	_store.pressed.connect(store_pressed.emit)
 
 
 ## A completed pass. [param fast] means a touchdown, otherwise a short gain.
@@ -59,6 +63,7 @@ func show_fail(reason: String, letters_correct: int, letters_total: int) -> void
 
 ## Shows Retry and Next play after a sack.
 func offer_retry() -> void:
+	_retry.text = "  Retry (R)  "
 	_retry.visible = true
 	_next_play.visible = true
 
@@ -69,11 +74,21 @@ func is_offering_retry() -> bool:
 
 
 ## The drive is over. [param has_next_drive] shows the Next drive button.
-func show_drive_done(points: int, has_next_drive: bool, stars: int) -> void:
+func show_drive_done(
+	points: int, has_next_drive: bool, stars: int, coins: int, perfect: bool
+) -> void:
 	_show(DRIVE_BANNER, FAST_COLOR)
 	_detail.text = "%d / 3 stars    %d points this drive" % [stars, points]
 	_next_drive.visible = has_next_drive
+	_retry.text = "  Replay drive (R)  "
+	_retry.visible = true
+	_store.visible = true
 	_menu.visible = true
+	_earned.show()
+	_earned.set_amount(0)
+	_earned.set_amount(coins, true)
+	_hint.text = "Perfect drive! Bonus included." if perfect else "Coins earned this drive"
+	_hint.show()
 
 
 ## Hides the result.
@@ -87,7 +102,9 @@ func _show(banner: String, color: Color) -> void:
 	_detail.text = ""
 	_near_miss.visible = false
 	_hint.visible = false
-	for button: Button in [_retry, _next_play, _next_drive, _menu]:
+	_hint.text = "Click or press Space to go on"
+	_earned.hide()
+	for button: Button in [_retry, _next_play, _next_drive, _menu, _store]:
 		button.visible = false
 	visible = true
 	_box.pivot_offset = _box.size / 2.0

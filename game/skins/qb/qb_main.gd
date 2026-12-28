@@ -1,8 +1,8 @@
 extends Control
 ## The QB skin. Turns EventBus signals into football and the player's input into Game calls.
 ##
-## This is the only QB script that touches EventBus or Game. The field and the views only
-## have methods and their own button signals. See docs/ARCHITECTURE.md, "Skins".
+## This controller and the locker room use EventBus and Game. Other views only expose
+## methods and button signals. See docs/ARCHITECTURE.md, "Skins".
 
 const MENU_SCENE: String = "res://skins/menu/main_menu.tscn"
 const DEBUG_SCENE: String = "res://skins/debug/debug_main.tscn"
@@ -35,12 +35,16 @@ var _live: bool = false
 @onready var _huddle: Control = %HuddleView
 @onready var _outcome: Control = %OutcomeView
 @onready var _pause_overlay: Control = %PauseOverlay
+@onready var _locker: Control = %LockerRoom
+@onready var _coins: HBoxContainer = %CoinCounter
 
 
 func _ready() -> void:
 	_connect_views()
 	_engine_signals = {
 		EventBus.level_started: _on_level_started,
+		EventBus.coins_changed: _on_coins_changed,
+		EventBus.item_equipped: _on_item_equipped,
 		EventBus.challenge_created: _on_challenge_created,
 		EventBus.challenge_direction_changed: _on_challenge_direction_changed,
 		EventBus.study_started: _on_study_started,
@@ -64,6 +68,8 @@ func _ready() -> void:
 	_on_tracker_status_changed(Game.get_tracker_status())
 	Game.start_session(MODE)
 	_level_ids = Game.get_level_ids(MODE)
+	_coins.set_amount(Game.get_coin_balance())
+	_apply_equipment()
 	_start_drive(1)
 
 
@@ -77,7 +83,8 @@ func _exit_tree() -> void:
 
 func _connect_views() -> void:
 	_huddle.ready_pressed.connect(Game.skip_study)
-	_outcome.retry_pressed.connect(Game.retry)
+	_outcome.retry_pressed.connect(_on_retry_pressed)
+	_outcome.store_pressed.connect(_open_store)
 	_outcome.next_play_pressed.connect(Game.next_challenge)
 	_outcome.next_drive_pressed.connect(_on_next_drive_pressed)
 	_outcome.menu_pressed.connect(_go_to.bind(MENU_SCENE))
@@ -86,6 +93,8 @@ func _connect_views() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _locker.visible:
+		return
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var left_click: bool = (
 		mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT
@@ -124,7 +133,9 @@ func _handle_letter(key: InputEventKey) -> bool:
 		return false
 	# R retries after a sack; during a play every letter is part of the word.
 	if typed == "R" and _outcome.is_offering_retry():
-		Game.retry()
+		_on_retry_pressed()
+	elif typed == "S" and _drive_done:
+		_open_store()
 	else:
 		Game.submit_typed_letter(typed)
 	return true
@@ -153,6 +164,33 @@ func _on_next_drive_pressed() -> void:
 		_start_drive(_drive + 1)
 	else:
 		_go_to(MENU_SCENE)
+
+
+func _on_retry_pressed() -> void:
+	if _drive_done:
+		_start_drive(_drive)
+	else:
+		Game.retry()
+
+
+func _open_store() -> void:
+	if _drive_done:
+		_locker.open()
+
+
+func _apply_equipment() -> void:
+	var equipped: Dictionary = Game.get_store_state(MODE)["equipped"]
+	_field.set_equipment(equipped)
+	_huddle.set_equipment(equipped)
+
+
+func _on_coins_changed(balance: int, _delta: int, _reason: String) -> void:
+	_coins.set_amount(balance, true)
+
+
+func _on_item_equipped(_slot: String, item_id: String) -> void:
+	if item_id.begins_with("qb."):
+		_apply_equipment()
 
 
 func _go_to(scene_path: String) -> void:
@@ -298,11 +336,11 @@ func _on_retry_offered(_challenge_id: String) -> void:
 	_outcome.offer_retry()
 
 
-func _on_level_completed(_level_id: String, stars: int, _coins: int, _perfect: bool) -> void:
+func _on_level_completed(_level_id: String, stars: int, coins: int, perfect: bool) -> void:
 	_auto_next_pending = false
 	_drive_done = true
 	_slots.visible = false
-	_outcome.show_drive_done(_drive_points, _drive < _level_ids.size(), stars)
+	_outcome.show_drive_done(_drive_points, _drive < _level_ids.size(), stars, coins, perfect)
 
 
 func _on_paused_changed(paused: bool) -> void:

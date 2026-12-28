@@ -14,6 +14,8 @@ const SCENES: PackedStringArray = [
 	"res://ui/memory_bubble.tscn",
 	"res://ui/letter_slots.tscn",
 	"res://ui/timer_bar.tscn",
+	"res://ui/coin_counter.tscn",
+	"res://skins/qb/store/locker_room.tscn",
 ]
 const PlayCall = preload("res://skins/qb/scripts/play_call.gd")
 

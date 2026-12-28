@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://skins/qb/scripts/outcome_view.gd" id="1_outcome"]
+
+[ext_resource type="PackedScene" path="res://ui/coin_counter.tscn" id="2_coins"]
 
 [node name="OutcomeView" type="Control"]
 visible = false
@@ -18,6 +20,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 100.0
 offset_bottom = -200.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -58,6 +61,12 @@ theme_override_font_sizes/font_size = 30
 text = "1 letter away!"
 horizontal_alignment = 1
 
+[node name="EarnedCoins" parent="Center/Box" instance=ExtResource("2_coins")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+
 [node name="Buttons" type="HBoxContainer" parent="Center/Box"]
 layout_mode = 2
 theme_override_constants/separation = 16
@@ -86,6 +95,14 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 26
 text = "  Next drive (Space)  "
+
+[node name="StoreButton" type="Button" parent="Center/Box/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 24
+text = "  Store (S)  "
 
 [node name="MenuButton" type="Button" parent="Center/Box/Buttons"]
 unique_name_in_owner = true
