@@ -1,0 +1,268 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://skins/wizard/scripts/outcome_view.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://ui/coin_counter.tscn" id="2"]
+
+[ext_resource type="FontVariation" path="res://skins/wizard/wizard_font.tres" id="3"]
+
+[node name="OutcomeView" type="Control"]
+layout_mode = 1
+mouse_filter = 2
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.016, 0.027, 0.063, 0.38)
+
+[node name="Center" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+custom_minimum_size = Vector2(620, 0)
+
+[node name="Rows" type="VBoxContainer" parent="Center/Box"]
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="Label" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 28
+layout_mode = 2
+horizontal_alignment = 1
+size_flags_horizontal = 4
+custom_minimum_size = Vector2(54, 54)
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.024, 0.129, 0.059, 1)
+
+[node name="Banner" type="Label" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+text = "PATH COMPLETE"
+theme_override_font_sizes/font_size = 46
+theme_override_fonts/font = ExtResource("3")
+layout_mode = 2
+horizontal_alignment = 1
+
+
+[node name="Stars" type="HBoxContainer" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Star0" type="Label" parent="Center/Box/Rows/Stars"]
+layout_mode = 0
+mouse_filter = 2
+text = "★"
+theme_override_font_sizes/font_size = 46
+layout_mode = 2
+custom_minimum_size = Vector2(72, 74)
+horizontal_alignment = 1
+
+[node name="Star1" type="Label" parent="Center/Box/Rows/Stars"]
+layout_mode = 0
+mouse_filter = 2
+text = "★"
+theme_override_font_sizes/font_size = 46
+layout_mode = 2
+custom_minimum_size = Vector2(72, 74)
+horizontal_alignment = 1
+
+[node name="Star2" type="Label" parent="Center/Box/Rows/Stars"]
+layout_mode = 0
+mouse_filter = 2
+text = "★"
+theme_override_font_sizes/font_size = 46
+layout_mode = 2
+custom_minimum_size = Vector2(72, 74)
+horizontal_alignment = 1
+
+[node name="StarRule" type="Label" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 14
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
+
+[node name="Detail" type="Label" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 17
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.835, 0.859, 0.918, 1)
+
+[node name="NearMiss" type="Label" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+text = "1 letter away!"
+theme_override_font_sizes/font_size = 22
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.812, 0.29, 1)
+
+[node name="WordRow" type="HBoxContainer" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="PathWords" type="HFlowContainer" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+alignment = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Stats" type="HFlowContainer" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+alignment = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="EarnedCoins" parent="Center/Box/Rows" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+size_flags_horizontal = 4
+font_size = 22
+
+[node name="Hint" type="Label" parent="Center/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 13
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Box/Rows"]
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SecondaryButtons" type="HBoxContainer" parent="Center/Box/Rows"]
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="RetryButton" type="Button" parent="Center/Box/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(220, 48)
+theme_override_font_sizes/font_size = 17
+text = "Retry (R)"
+theme_type_variation = &"PrimaryButton"
+
+[node name="NextWaveButton" type="Button" parent="Center/Box/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(220, 48)
+theme_override_font_sizes/font_size = 17
+text = "Next wave (Enter)"
+theme_type_variation = &"PrimaryButton"
+
+[node name="NextPathButton" type="Button" parent="Center/Box/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(220, 48)
+theme_override_font_sizes/font_size = 17
+text = "Next path (Enter)"
+theme_type_variation = &"PrimaryButton"
+
+[node name="StoreButton" type="Button" parent="Center/Box/Rows/SecondaryButtons"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(220, 48)
+theme_override_font_sizes/font_size = 17
+text = "Wizard shop (S)"
+
+[node name="MenuButton" type="Button" parent="Center/Box/Rows/SecondaryButtons"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(220, 48)
+theme_override_font_sizes/font_size = 17
+text = "Main menu"
+
+[node name="Reaction" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 0.0
+offset_top = 130.0
+offset_right = 1280.0
+offset_bottom = 270.0
+text = ""
+theme_override_font_sizes/font_size = 84
+theme_override_fonts/font = ExtResource("3")
+horizontal_alignment = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_y = 8

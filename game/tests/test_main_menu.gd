@@ -63,7 +63,7 @@ func test_mode_shortcuts_only_start_available_modes_from_mode_selection() -> voi
 	assert_eq(_view.destination, "")
 	_view.get_node("%PlayButton").pressed.emit()
 	_key(KEY_2)
-	assert_eq(_view.destination, "", "Wizard is not playable yet")
+	assert_eq(_view.destination, "res://skins/wizard/wizard_main.tscn")
 	_key(KEY_1)
 	assert_eq(_view.destination, "res://skins/qb/qb_main.tscn")
 	_view.destination = ""
@@ -123,7 +123,7 @@ func test_store_isolates_mode_shortcuts_and_keeps_its_own_escape_action() -> voi
 
 
 func test_unavailable_features_are_disabled_and_wallet_art_does_not_block_clicks() -> void:
-	for name: String in ["%WizardButton", "%LearnButton", "%SettingsButton"]:
+	for name: String in ["%LearnButton", "%SettingsButton"]:
 		assert_true(_view.get_node(name).disabled)
 	for decoration: Control in _view.get_node("%Coins").get_children():
 		assert_eq(decoration.mouse_filter, Control.MOUSE_FILTER_IGNORE)

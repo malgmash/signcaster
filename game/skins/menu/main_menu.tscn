@@ -698,8 +698,7 @@ offset_bottom = 562.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ModeCard"
 text = ""
-disabled = true
-tooltip_text = "Wizard mode is coming in M9"
+tooltip_text = "Play Wizard mode"
 
 [node name="Backdrop" type="ColorRect" parent="Stage/Presentation/ModesScreen/WizardButton"]
 layout_mode = 0
@@ -778,7 +777,7 @@ offset_right = 442.0
 offset_bottom = 317.0
 mouse_filter = 2
 theme_type_variation = &"Subtitle"
-text = "Coming soon"
+text = "Press 2"
 vertical_alignment = 1
 horizontal_alignment = 2
 

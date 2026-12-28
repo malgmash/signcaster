@@ -2,6 +2,7 @@ extends Control
 ## Title, mode selection and the existing locker room. Only a game skin starts a session.
 
 const QB_SCENE: String = "res://skins/qb/qb_main.tscn"
+const WIZARD_SCENE: String = "res://skins/wizard/wizard_main.tscn"
 const DEBUG_SCENE: String = "res://skins/debug/debug_main.tscn"
 const STAGE_SIZE: Vector2 = Vector2(1280, 720)
 
@@ -17,6 +18,7 @@ func _ready() -> void:
 	%PlayButton.pressed.connect(_navigate.bind(_show_modes))
 	%BackButton.pressed.connect(_navigate.bind(_show_title))
 	%QbButton.pressed.connect(_navigate.bind(_go_to.bind(QB_SCENE)))
+	%WizardButton.pressed.connect(_navigate.bind(_go_to.bind(WIZARD_SCENE)))
 	%StoreButton.pressed.connect(_navigate.bind(_open_store))
 	%WalletButton.pressed.connect(_navigate.bind(_open_store))
 	%QuitButton.pressed.connect(get_tree().quit)
@@ -52,7 +54,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _handle_modes_key(key: InputEventKey) -> void:
-	if key.keycode not in [KEY_ESCAPE, KEY_S, KEY_1, KEY_KP_1, KEY_LEFT, KEY_RIGHT]:
+	if (
+		key.keycode
+		not in [KEY_ESCAPE, KEY_S, KEY_1, KEY_KP_1, KEY_2, KEY_KP_2, KEY_LEFT, KEY_RIGHT]
+	):
 		return
 	# Changing scenes detaches this menu immediately, so consume the key first.
 	get_viewport().set_input_as_handled()
@@ -63,8 +68,13 @@ func _handle_modes_key(key: InputEventKey) -> void:
 			_open_store()
 		KEY_1, KEY_KP_1:
 			_go_to(QB_SCENE)
+		KEY_2, KEY_KP_2:
+			_go_to(WIZARD_SCENE)
 		KEY_LEFT, KEY_RIGHT:
-			%QbButton.grab_focus()
+			if %QbButton.has_focus():
+				%WizardButton.grab_focus()
+			else:
+				%QbButton.grab_focus()
 
 
 func _navigate(action: Callable) -> void:

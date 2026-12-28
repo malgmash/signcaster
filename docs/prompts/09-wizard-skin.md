@@ -25,7 +25,7 @@ Scenes under game/skins/wizard/:
 3. Path view (on live_started): the monster walks along a stone path toward the wizard as remaining_ratio drops. Memory bubble over the wizard's head (reuse game/ui/memory_bubble.tscn with a wizard theme).
 4. Success: spell sparkles fly to the monster, monster poofs into stars, combo counter.
 5. Fail: silly, never scary (the monster burps a cloud of glitter and the wizard's hat flies off), then Retry.
-6. Boss monster for the last wave of each path.
+6. Boss monster on the engine-defined six-wave boss levels, following GAME_DESIGN.md. Do not add a boss to every path's last wave.
 7. Wizard shop: same Store autoload, wizard catalog, item preview on the wizard.
 8. Main menu: enable the Wizard mode button.
 

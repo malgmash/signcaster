@@ -1,0 +1,465 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://skins/wizard/wizard_main.gd" id="1"]
+
+[ext_resource type="Script" path="res://skins/wizard/scripts/monster_path.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://ui/memory_bubble.tscn" id="3"]
+
+[ext_resource type="Script" path="res://skins/wizard/scripts/wizard_bubble.gd" id="4"]
+
+[ext_resource type="PackedScene" path="res://ui/letter_slots.tscn" id="5"]
+
+[ext_resource type="PackedScene" path="res://ui/timer_bar.tscn" id="6"]
+
+[ext_resource type="Script" path="res://skins/wizard/scripts/hud.gd" id="7"]
+
+[ext_resource type="PackedScene" path="res://skins/wizard/scenes/spellbook.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://skins/wizard/scenes/outcome_view.tscn" id="9"]
+
+[ext_resource type="PackedScene" path="res://ui/coin_counter.tscn" id="10"]
+
+
+[ext_resource type="Theme" path="res://skins/menu/menu_theme.tres" id="12"]
+
+[ext_resource type="FontVariation" path="res://skins/wizard/wizard_font.tres" id="13"]
+
+[ext_resource type="FontFile" path="res://ui/fonts/fredoka/fredoka.ttf" id="14"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.035, 0.055, 0.11, 0.92)
+border_color = Color(1, 1, 1, 0.14)
+border_width_left = 1
+content_margin_left = 0.0
+border_width_top = 1
+content_margin_top = 0.0
+border_width_right = 1
+content_margin_right = 0.0
+border_width_bottom = 1
+content_margin_bottom = 0.0
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="Input"]
+bg_color = Color(0.035, 0.055, 0.11, 0.94)
+border_color = Color(1, 1, 1, 0.14)
+border_width_left = 1
+content_margin_left = 0.0
+border_width_top = 1
+content_margin_top = 0.0
+border_width_right = 1
+content_margin_right = 0.0
+border_width_bottom = 1
+content_margin_bottom = 0.0
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_left = 22
+corner_radius_bottom_right = 22
+
+[sub_resource type="StyleBoxFlat" id="PauseCard"]
+bg_color = Color(0.047, 0.071, 0.141, 0.95)
+border_color = Color(1, 1, 1, 0.14)
+border_width_left = 3
+content_margin_left = 30.0
+border_width_top = 3
+content_margin_top = 30.0
+border_width_right = 3
+content_margin_right = 30.0
+border_width_bottom = 3
+content_margin_bottom = 30.0
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[node name="WizardMain" type="Control"]
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+theme = ExtResource("12")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.06, 1)
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+clip_contents = true
+
+[node name="Path" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("2")
+
+[node name="MemoryBubble" parent="Stage" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Hud" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 120.0
+script = ExtResource("7")
+
+[node name="LeftPanel" type="Panel" parent="Stage/Hud"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 296.0
+offset_bottom = 114.0
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="ModeLabel" type="Label" parent="Stage/Hud"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 34.0
+offset_top = 24.0
+offset_right = 279.0
+offset_bottom = 42.0
+text = "WIZARD / WORLD 1"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
+
+[node name="PathLabel" type="Label" parent="Stage/Hud"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 34.0
+offset_top = 42.0
+offset_right = 279.0
+offset_bottom = 74.0
+text = "Path 1 / Wave 1 of 2"
+theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("13")
+
+
+[node name="Dots" type="HBoxContainer" parent="Stage/Hud"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 34.0
+offset_top = 80.0
+offset_right = 279.0
+offset_bottom = 104.0
+theme_override_constants/separation = 6
+
+[node name="TimerPanel" type="Panel" parent="Stage/Hud"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 380.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 98.0
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="PocketLabel" type="Label" parent="Stage/Hud/TimerPanel"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 266.0
+offset_bottom = 32.0
+text = "SPELL TIME"
+theme_override_font_sizes/font_size = 14
+
+
+[node name="SecondsLabel" type="Label" parent="Stage/Hud/TimerPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 380.0
+offset_top = 8.0
+offset_right = 504.0
+offset_bottom = 32.0
+text = "0.0 s"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+
+[node name="WaveTimer" parent="Stage/Hud/TimerPanel" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 16.0
+offset_top = 38.0
+offset_right = 504.0
+offset_bottom = 54.0
+
+[node name="FastMarker" type="ColorRect" parent="Stage/Hud/TimerPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 260.0
+offset_top = 36.0
+offset_right = 262.0
+offset_bottom = 56.0
+color = Color(1, 1, 1, 0.8)
+
+[node name="FastLabel" type="Label" parent="Stage/Hud/TimerPanel"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 16.0
+offset_top = 59.0
+offset_right = 504.0
+offset_bottom = 77.0
+text = "FAST BONUS ZONE"
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.812, 0.29, 1)
+
+[node name="PointsLabel" type="Label" parent="Stage/Hud"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 922.0
+offset_top = 18.0
+offset_right = 1092.0
+offset_bottom = 44.0
+text = "0 PTS"
+theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("13")
+horizontal_alignment = 2
+
+[node name="ComboLabel" type="Label" parent="Stage/Hud"]
+layout_mode = 0
+mouse_filter = 2
+offset_left = 922.0
+offset_top = 48.0
+offset_right = 1092.0
+offset_bottom = 70.0
+text = "COMBO x1.0"
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.812, 0.29, 1)
+
+[node name="CoinCounter" parent="Stage/Hud" instance=ExtResource("10")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 1110.0
+offset_top = 25.0
+offset_right = 1192.0
+offset_bottom = 61.0
+font_size = 16
+icon_size = 18
+
+[node name="InputPanel" type="Panel" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 340.0
+offset_top = 536.0
+offset_right = 940.0
+offset_bottom = 700.0
+visible = false
+theme_override_styles/panel = SubResource("Input")
+
+[node name="DirectionLabel" type="Label" parent="Stage/InputPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 580.0
+offset_bottom = 34.0
+text = "READ IT: type the word"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.431, 0.627, 1, 1)
+
+[node name="LetterSlots" parent="Stage/InputPanel" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 20.0
+offset_top = 44.0
+offset_right = 580.0
+offset_bottom = 114.0
+slot_size = Vector2(60, 70)
+slot_color = Color(1, 1, 1, 0.05)
+filled_color = Color(0.1, 0.4, 0.25, 0.95)
+corner_radius = 14
+border_color = Color(1, 1, 1, 0.22)
+status_marks = true
+slot_font = ExtResource("14")
+font_size = 36
+theme_override_constants/separation = 10
+
+[node name="InputHint" type="Label" parent="Stage/InputPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 20.0
+offset_top = 124.0
+offset_right = 580.0
+offset_bottom = 147.0
+text = "Type each letter in order. Backspace to correct."
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
+
+[node name="AcceptedLetters" type="Label" parent="Stage/InputPanel"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+text = "Letters:"
+theme_override_font_sizes/font_size = 12
+visible = false
+
+[node name="TrackerIcon" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 20.0
+offset_top = 674.0
+offset_right = 40.0
+offset_bottom = 699.0
+text = "o"
+theme_override_font_sizes/font_size = 14
+
+
+[node name="TrackerStatus" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 42.0
+offset_top = 674.0
+offset_right = 322.0
+offset_bottom = 699.0
+text = "Camera: tracker disconnected"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
+
+[node name="FallbackBanner" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 330.0
+offset_top = 112.0
+offset_right = 1030.0
+offset_bottom = 146.0
+text = "Tracker unavailable. Read the signs and type to keep playing."
+theme_override_font_sizes/font_size = 14
+visible = false
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.87, 0.5, 1)
+
+[node name="Spellbook" parent="Stage" instance=ExtResource("8")]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="OutcomeView" parent="Stage" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PauseButton" type="Button" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+offset_left = 1214.0
+offset_top = 16.0
+offset_right = 1260.0
+offset_bottom = 62.0
+mouse_filter = 0
+focus_mode = 0
+text = "II"
+
+[node name="PauseOverlay" type="ColorRect" parent="Stage"]
+layout_mode = 1
+mouse_filter = 2
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.016, 0.027, 0.063, 0.92)
+mouse_filter = 0
+
+[node name="Center" type="CenterContainer" parent="Stage/PauseOverlay"]
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Stage/PauseOverlay/Center"]
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+custom_minimum_size = Vector2(560, 0)
+theme_override_styles/panel = SubResource("PauseCard")
+
+[node name="Rows" type="VBoxContainer" parent="Stage/PauseOverlay/Center/Card"]
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Stage/PauseOverlay/Center/Card/Rows"]
+layout_mode = 0
+mouse_filter = 2
+text = "TAKE A BREAK"
+theme_override_font_sizes/font_size = 44
+layout_mode = 2
+horizontal_alignment = 1
+theme_type_variation = &"WizardHeading"
+
+[node name="Note" type="Label" parent="Stage/PauseOverlay/Center/Card/Rows"]
+layout_mode = 0
+mouse_filter = 2
+text = "The clock is stopped. Take a breath."
+theme_override_font_sizes/font_size = 16
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.667, 0.702, 0.784, 1)
+
+[node name="ResumeButton" type="Button" parent="Stage/PauseOverlay/Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(0, 54)
+theme_type_variation = &"PrimaryButton"
+text = "Back to the game   Esc"
+
+[node name="PauseMenuButton" type="Button" parent="Stage/PauseOverlay/Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_mode = 2
+mouse_filter = 0
+focus_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "Main menu"
+

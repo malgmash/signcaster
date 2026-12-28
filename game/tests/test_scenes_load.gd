@@ -5,6 +5,9 @@ extends GutTest
 ## That keeps them from starting a session on the shared ChallengeManager during tests.
 
 const SCENES: PackedStringArray = [
+	"res://skins/wizard/wizard_main.tscn",
+	"res://skins/wizard/scenes/spellbook.tscn",
+	"res://skins/wizard/scenes/outcome_view.tscn",
 	"res://skins/menu/main_menu.tscn",
 	"res://skins/debug/debug_main.tscn",
 	"res://skins/qb/qb_main.tscn",
@@ -33,7 +36,9 @@ func test_every_scene_instantiates() -> void:
 
 
 func test_main_scene_is_the_menu() -> void:
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), SCENES[0])
+	assert_eq(
+		ProjectSettings.get_setting("application/run/main_scene"), "res://skins/menu/main_menu.tscn"
+	)
 
 
 func test_play_call_is_the_same_for_the_same_word() -> void:
