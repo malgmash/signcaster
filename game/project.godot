@@ -25,6 +25,7 @@ Difficulty="*res://engine/difficulty.gd"
 Economy="*res://engine/economy.gd"
 Store="*res://engine/store.gd"
 TrackerClient="*res://engine/tracker_client.gd"
+DailyChallenge="*res://engine/daily_challenge.gd"
 ChallengeManager="*res://engine/challenge_manager.gd"
 Game="*res://engine/game.gd"
 

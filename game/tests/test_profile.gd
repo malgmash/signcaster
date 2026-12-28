@@ -41,6 +41,8 @@ func after_each() -> void:
 	_tracker.free()
 	ChallengeManager.set_process(true)
 	Clock.clear_fake_time()
+	Clock.clear_fake_calendar()
+	DailyChallenge.from_dict({})
 	for file: String in DirAccess.get_files_at(_folder):
 		DirAccess.remove_absolute(_folder.path_join(file))
 	DirAccess.remove_absolute(_folder)
@@ -108,3 +110,28 @@ func test_quit_flushes_even_when_no_deferred_frame_remains() -> void:
 	_profile.save_on_exit()
 	assert_eq(_files.writes, 1)
 	assert_eq(_save.get_data()["wallet"]["coins"], 70)
+
+
+func test_daily_claim_and_bonus_persist_in_the_same_completed_level_save() -> void:
+	Clock.set_fake_calendar(Clock.day_number("2026-12-20") * Clock.SECONDS_PER_DAY)
+	Game.request_daily("wizard")
+	Game.start_session("wizard")
+	assert_true(Game.start_daily("wizard"))
+	var size: int = ChallengeManager.get_challenge()["level_size"]
+	for _index: int in range(size):
+		Game.skip_study()
+		for letter: String in str(ChallengeManager.get_challenge()["word"]):
+			Game.submit_typed_letter(letter)
+		Game.next_challenge()
+	await get_tree().process_frame
+	assert_eq(_files.writes, 1)
+	assert_eq(_save.get_data()["wallet"]["coins"], 75)
+	assert_eq(_save.get_data()["daily"]["last_completed_date"], "2026-12-20")
+	assert_eq(_save.get_data()["streak"]["days"], 1)
+	assert_eq(_save.get_data()["levels"], {})
+	_profile.free()
+	_profile = Profile.new()
+	add_child(_profile)
+	_profile.open(_save)
+	assert_eq(Economy.get_balance(), 75)
+	assert_false(Game.request_daily("qb"))

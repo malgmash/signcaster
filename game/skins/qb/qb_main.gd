@@ -17,6 +17,7 @@ var _level_ids: PackedStringArray = []
 var _group_number: int = 1
 var _drive_in_group: int = 1
 var _is_boss: bool = false
+var _is_daily: bool = false
 var _drive_points: int = 0
 var _challenge: Dictionary = {}
 var _auto_next_pending: bool = false
@@ -77,7 +78,8 @@ func _ready() -> void:
 	_level_ids = Game.get_level_ids(MODE)
 	_coins.set_amount(Game.get_coin_balance())
 	_apply_equipment()
-	_start_drive(1)
+	if not Game.start_daily(MODE):
+		_start_drive(1)
 
 
 func _exit_tree() -> void:
@@ -180,6 +182,9 @@ func _start_drive(drive: int) -> void:
 
 
 func _on_next_drive_pressed() -> void:
+	if _is_daily:
+		_go_to(MENU_SCENE)
+		return
 	if _drive < _level_ids.size():
 		_start_drive(_drive + 1)
 	else:
@@ -187,7 +192,9 @@ func _on_next_drive_pressed() -> void:
 
 
 func _on_retry_pressed() -> void:
-	if _drive_done:
+	if _drive_done and _is_daily:
+		_go_to(MENU_SCENE)
+	elif _drive_done:
 		_start_drive(_drive)
 	else:
 		Game.retry()
@@ -238,6 +245,7 @@ func _on_auto_next_timeout(token: int) -> void:
 
 
 func _on_level_started(level_id: String, level_index: int, is_boss: bool) -> void:
+	_is_daily = level_id.get_slice(".", 1) == "daily"
 	_drive = level_index + 1
 	_group_number = level_id.get_slice(".", 1).trim_prefix("group_").to_int()
 	_drive_in_group = level_id.get_slice(".", 2).to_int()
@@ -262,6 +270,8 @@ func _on_study_started(_challenge_id: String, seconds: float) -> void:
 		int(_challenge["index_in_level"]) + 1,
 		int(_challenge["level_size"])
 	)
+	if _is_daily:
+		_hud.set_daily(Game.get_daily_state(MODE)["active_date"])
 	_live = false
 	_accepted = ""
 	_refresh_accepted()
@@ -380,7 +390,11 @@ func _on_level_completed(_level_id: String, stars: int, coins: int, perfect: boo
 	_hud.set_combo(0)
 	_slots.visible = false
 	%InputPanel.hide()
-	_outcome.show_drive_done(_drive_points, _drive < _level_ids.size(), stars, coins, perfect)
+	_outcome.show_drive_done(
+		_drive_points, not _is_daily and _drive < _level_ids.size(), stars, coins, perfect
+	)
+	if _is_daily:
+		_outcome.show_daily_done(Game.get_daily_state(MODE))
 
 
 func _on_paused_changed(paused: bool) -> void:

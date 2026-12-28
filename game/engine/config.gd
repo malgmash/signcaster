@@ -14,6 +14,7 @@ var _difficulty: Dictionary = {}
 var _scoring: Dictionary = {}
 var _economy: Dictionary = {}
 var _tracker: Dictionary = {}
+var _daily: Dictionary = {}
 var _catalogs: Dictionary = {}
 var _word_packs: Array[Dictionary] = []
 var _load_errors: PackedStringArray = []
@@ -32,6 +33,7 @@ func load_from(content_dir: String) -> bool:
 	_scoring = _load_json(content_dir.path_join("config/scoring.json"))
 	_economy = _load_json(content_dir.path_join("config/economy.json"))
 	_tracker = _load_json(content_dir.path_join("config/tracker.json"))
+	_daily = _load_json(content_dir.path_join("config/daily.json"))
 	_catalogs = {}
 	for mode: String in MODES:
 		_catalogs[mode] = _load_json(content_dir.path_join("store/%s_catalog.json" % mode))
@@ -52,6 +54,11 @@ func get_scoring() -> Dictionary:
 ## The economy config: coin rewards and streak freezes.
 func get_economy() -> Dictionary:
 	return _economy
+
+
+## Daily length and the existing beginner rules used by each mode.
+func get_daily() -> Dictionary:
+	return _daily
 
 
 ## The tracker config: how strict letter recognition is (sent to the tracker in config).

@@ -136,3 +136,40 @@ func get_settings() -> Dictionary:
 func set_settings(changes: Dictionary) -> void:
 	if is_instance_valid(_profile):
 		_profile.set_settings(changes)
+
+
+## Daily status for a mode; reading never starts a session.
+func get_daily_state(mode: String) -> Dictionary:
+	return DailyChallenge.get_state(mode)
+
+
+## Queues daily entry from the menu without starting gameplay.
+func request_daily(mode: String) -> bool:
+	return DailyChallenge.request(mode)
+
+
+## Starts a queued daily after the destination skin has started its session.
+func start_daily(mode: String) -> bool:
+	if ChallengeManager.get_state() != "idle":
+		return false
+	var definition: Dictionary = DailyChallenge.consume_request(mode)
+	if definition.is_empty():
+		return false
+	if ChallengeManager.start_daily(definition):
+		return true
+	DailyChallenge.cancel_active()
+	return false
+
+
+## Debug builds only: sets a local date between levels, or clears the override with empty text.
+func set_debug_date(date: String) -> bool:
+	if not OS.is_debug_build() or ChallengeManager.get_state() in ["study", "live"]:
+		return false
+	if date.is_empty():
+		Clock.clear_fake_calendar()
+		return true
+	var day: int = Clock.day_number(date)
+	if day < 0:
+		return false
+	Clock.set_fake_calendar(day * Clock.SECONDS_PER_DAY)
+	return true

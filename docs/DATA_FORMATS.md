@@ -218,7 +218,10 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
     "qb.group_1.1": { "best_stars": 3, "best_points": 640 }
   },
   "streak": { "days": 4, "last_play_date": "2026-11-12", "freezes": 1 },
-  "daily": {},
+  "daily": {
+    "last_completed_date": "2026-11-12",
+    "prepared": {"date": "2026-11-12", "mode": "wizard", "word_ids": ["starter.cat", "starter.dog"]}
+  },
   "settings": {
     "mirror_hands": false,
     "text_scale": 1.0,
@@ -251,7 +254,7 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
 - Loading emits no purchase, reward or equipment events. Skins query the current snapshot when opened.
 
 - Version 1 migrates to version 2 by filling absent fields and adding `daily: {}`. The daily
-  pass defines its contents. Unknown fields, including future word/item ids, are retained.
+  owner fills its state on load. Unknown fields, including future word/item ids, are retained.
 - A save from a newer version is left unchanged and this run cannot overwrite it.
 - Writes go to `save.json.tmp`, are flushed and closed, then the previous committed file
   moves to `save.json.previous` before the temporary file moves to `save.json`. The previous
@@ -269,3 +272,28 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
   documented defaults. Persisting settings does not yet implement M11's controls/effects.
 - Command-line scripts (including GUT) and editor import never open the player's profile.
   Save tests use explicit temporary paths and injected file operations.
+
+## Daily config (`config/daily.json`)
+
+`version: 1`, `challenges: 3` and `base_level` map QB and Wizard to existing beginner
+levels. The validator requires a whole challenge count from 1 to 12 and valid same-mode,
+non-boss base levels. Rewards and freeze thresholds remain in `economy.json`; coin and
+freeze counts are whole numbers, and `streak_freeze_every_days` is at least 1.
+
+Daily selection uses the base tier's unlocked eligible words: due reviews first, familiar
+words next, then new starter words within the existing mode cap. No repeats. A fresh Wizard
+daily therefore has two words; a fresh QB daily has three. Selection is seeded by date and
+mode using a separate generator. The prepared ids are retained for retries/restarts and
+validated against the current content before reuse. Daily data never contains sign media.
+
+`daily.last_completed_date` is the latest claimed date across both modes. Dates at or before
+it cannot claim again. `daily.prepared` stores the most recently prepared date/mode/word ids.
+`streak.last_play_date` records the completed daily's start date; version 1 streak dates also
+initialize the daily claim, avoiding duplicate rewards after migration.
+
+On consecutive dates, days increments by one. Exactly one missed day consumes one available
+freeze and increments days by one, counting only played days. Without a freeze, or after two
+or more missed days, days restarts at one. Existing coins, items and unused freezes remain.
+Every configured streak interval earns a freeze up to the configured cap. A completion can
+spend a freeze and earn one. Finishing counts even with misses. Ordinary levels do not change
+the daily streak, and daily stars do not unlock regular progression items.

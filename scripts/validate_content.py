@@ -330,7 +330,10 @@ def validate_simple_config(rep: Report) -> None:
         check_version(e, w, rep)
         for key in ("coins_per_success", "fast_bonus", "perfect_level_bonus", "daily_challenge_bonus",
                     "streak_freeze_every_days", "max_streak_freezes"):
-            number(e, key, w, rep, 0, 100000)
+            minimum = 1 if key == "streak_freeze_every_days" else 0
+            number(e, key, w, rep, minimum, 100000)
+            if type(e.get(key)) is not int:
+                rep.error(w, f"{key} must be a whole number")
     tracker_path = CONTENT / "config" / "tracker.json"
     t = load(tracker_path, rep)
     if t is not None:
@@ -343,6 +346,36 @@ def validate_simple_config(rep: Report) -> None:
                 rep.error(w, f"'{key}' must be a whole number")
 
 
+def validate_daily(rep: Report) -> None:
+    path = CONTENT / "config" / "daily.json"
+    daily = load(path, rep)
+    difficulty = load(CONTENT / "config" / "difficulty.json", rep)
+    where = str(path.relative_to(ROOT))
+    if not isinstance(daily, dict):
+        rep.error(where, "daily config must be an object")
+        return
+    if type(daily.get("version")) is not int or daily["version"] != 1:
+        rep.error(where, "daily version must be 1")
+    count = daily.get("challenges")
+    if type(count) is not int or not 1 <= count <= 12:
+        rep.error(where, "challenges must be a whole number from 1 to 12")
+    bases = daily.get("base_level")
+    if not isinstance(bases, dict) or not isinstance(difficulty, dict):
+        rep.error(where, "base_level must name a configured level for each mode")
+        return
+    levels = {}
+    tiers = {t.get("id"): t for t in difficulty.get("tiers", [])}
+    for mode in SLOTS:
+        for group in difficulty.get("groups", []):
+            for index, tier_id in enumerate(group.get("tiers", []), 1):
+                levels[f"{mode}.{group.get('id')}.{index}"] = tiers.get(tier_id, {})
+        base = bases.get(mode)
+        if not isinstance(base, str) or not base.startswith(mode + ".") or base not in levels:
+            rep.error(where, f"base_level.{mode} must reference an existing {mode} level")
+        elif levels[base].get("is_boss", False):
+            rep.error(where, f"base_level.{mode} must not be a boss")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Signcaster content JSON.")
     parser.add_argument("--strict", action="store_true", help="treat warnings as errors")
@@ -350,6 +383,7 @@ def main() -> int:
     rep = Report()
     group_ids = validate_difficulty(rep)
     validate_simple_config(rep)
+    validate_daily(rep)
     validate_word_packs(rep, group_ids)
     validate_store(rep, group_ids)
     for line in rep.errors + rep.warnings:
