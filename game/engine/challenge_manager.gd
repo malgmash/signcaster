@@ -34,6 +34,8 @@ var _typed: String = ""
 var _challenges_made: int = 0
 var _fast_streak: int = 0
 var _level_results: Dictionary = {}
+var _level_coins: int = 0
+var _level_points: int = 0
 var _used_words: PackedStringArray = []
 var _audible_done: bool = false
 var _bubble_hidden: bool = false
@@ -74,7 +76,7 @@ func start_session(mode: String) -> void:
 	_tracker_was_connected = _tracker().is_tracker_connected()
 	set_paused(false)
 	_tracker().idle()
-	# TODO(M8): pass the equipped skin variant once skins have them.
+	# Equipped slots are queried through Game; the skin id still identifies the mode.
 	EventBus.session_started.emit(mode, mode)
 
 
@@ -113,6 +115,9 @@ func start_level(level_id: String) -> void:
 	_level_id = level_id
 	Difficulty.start_level(level_id)
 	_level_results.clear()
+	_level_coins = 0
+	_level_points = 0
+	Economy.record_reached(level_id)
 	_used_words.clear()
 	for entry: Dictionary in _level_words:
 		_used_words.append(entry["id"])
@@ -250,7 +255,7 @@ func grade_result(time_left: float, live_seconds: float, prior_fasts: int) -> Di
 		"time_used": live_seconds - time_left,
 		"points": roundi(float(scoring["base_points"]) * (1.0 + ratio) * multiplier),
 		"combo": prior_fasts + 1 if is_fast else 0,
-		"coins": 0,  # TODO(M8): Economy pays coins_per_success and fast_bonus.
+		"coins": 0,  # Grading is pure; _succeed pays this result exactly once.
 	}
 
 
@@ -343,6 +348,9 @@ func _succeed() -> void:
 	_fast_streak = result["combo"]
 	_state = STATE_SUCCEEDED
 	_tracker().idle()
+	result["coins"] = Economy.award_challenge(result["grade"])
+	_level_coins += int(result["coins"])
+	_level_points += int(result["points"])
 	_record(result["grade"], true)
 	EventBus.challenge_succeeded.emit(_challenge["id"], result)
 	_state = STATE_REWARD
@@ -397,9 +405,11 @@ func _complete_level() -> void:
 		successes += 1 if grade != GRADE_FAIL else 0
 		fasts += 1 if grade == GRADE_FAST else 0
 	var total: int = _level_words.size()
-	EventBus.level_completed.emit(
-		_level_id, Economy.stars_for(successes, fasts, total), 0, successes == total
-	)
+	var stars: int = Economy.stars_for(successes, fasts, total)
+	var perfect: bool = successes == total
+	_level_coins += Economy.award_level(perfect)
+	Economy.record_level(_level_id, stars, _level_points)
+	EventBus.level_completed.emit(_level_id, stars, _level_coins, perfect)
 
 
 func _bubble_seconds(style: String) -> float:

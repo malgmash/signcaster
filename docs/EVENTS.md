@@ -15,7 +15,7 @@ Rules:
 | --- | --- | --- |
 | `session_started` | `mode: String, skin_id: String` | A mode is chosen from the main menu |
 | `level_started` | `level_id: String, level_index: int, is_boss: bool` | A level begins, a QB drive or a Wizard path (`level_index` starts at 0) |
-| `level_completed` | `level_id: String, stars: int, coins_earned: int, perfect: bool` | All challenges in the level are done |
+| `level_completed` | `level_id: String, stars: int, coins_earned: int, perfect: bool` | All challenges in the level are done. `coins_earned` includes challenge rewards plus the perfect-level bonus; it is not paid again by the skin |
 | `session_ended` | `reason: String` | Player quits to menu (`"quit"`) or closes the game (`"exit"`) |
 
 ## Challenge lifecycle
@@ -41,10 +41,10 @@ Rules:
 
 | Signal | Arguments | Emitted when |
 | --- | --- | --- |
-| `coins_changed` | `balance: int, delta: int, reason: String` | Any change to the wallet |
+| `coins_changed` | `balance: int, delta: int, reason: String` | A positive reward or successful spend; reasons: `challenge_fast`, `challenge_slow`, `perfect_level`, or `purchase:<item_id>`. Loading state emits no rewards |
 | `stars_changed` | `level_id: String, stars: int` | A level's best star count goes up |
 | `item_purchased` | `item_id: String` | Purchase succeeded |
-| `purchase_failed` | `item_id: String, reason: String` | `"not_enough_coins"`, `"locked"`, `"already_owned"` |
+| `purchase_failed` | `item_id: String, reason: String` | `"not_enough_coins"`, `"locked"`, `"already_owned"`. Unknown item ids are unavailable and return `"locked"` |
 | `item_equipped` | `slot: String, item_id: String` | Player equips an item |
 | `streak_updated` | `days: int, freezes: int` | Daily challenge streak changes |
 
@@ -108,7 +108,9 @@ Rules:
 | `next_challenge() -> void` | The skin is done showing the result: go to the next challenge, or finish the level |
 | `set_paused(paused: bool) -> void` | Pause or resume |
 | `get_tracker_status() -> String` | The tracker status right now (`"connected"`, `"no_hand"` or `"disconnected"`). Read it once when a skin opens, then follow `tracker_status_changed` |
+| `get_coin_balance() -> int` | Shared wallet balance |
+| `get_store_state(mode: String) -> Dictionary` | Detached snapshot: `balance`, per-mode best-star total `stars`, `items` (catalog entries plus `owned`, `equipped`, `unlocked`), and `equipped` (slot to item id) |
 | `buy_item(item_id: String) -> void` | Store purchase |
-| `equip_item(item_id: String) -> void` | Equip a cosmetic |
+| `equip_item(item_id: String) -> void` | Equip an owned cosmetic. Invalid, unowned or already-equipped requests do nothing |
 
 Signed letters do not go through `Game`. The `TrackerClient` autoload feeds them to `ChallengeManager` directly.

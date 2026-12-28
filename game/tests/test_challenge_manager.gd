@@ -31,6 +31,8 @@ var _cm: Node
 
 
 func before_each() -> void:
+	Economy.from_dict({})
+	Store.from_dict({})
 	WordBank.reset_progress()
 	for pack: Dictionary in Config.get_word_packs():
 		for entry: Dictionary in pack["words"]:
@@ -385,7 +387,7 @@ func test_a_full_level_ends_with_level_completed() -> void:
 	assert_eq(_cm.get_challenge()["index_in_level"], 3, "The last of 4 has index 3")
 	assert_eq(_cm.get_challenge()["level_size"], 4)
 	assert_signal_emit_count(EventBus, "challenge_succeeded", 4)
-	assert_signal_emitted_with_parameters(EventBus, "level_completed", [QB_LEVEL, 3, 0, true])
+	assert_signal_emitted_with_parameters(EventBus, "level_completed", [QB_LEVEL, 3, 85, true])
 	assert_eq(_cm.get_state(), "level_done")
 
 

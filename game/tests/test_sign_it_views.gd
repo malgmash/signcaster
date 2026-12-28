@@ -12,6 +12,8 @@ var _original_tracker: Node
 
 
 func before_each() -> void:
+	Economy.from_dict({})
+	Store.from_dict({})
 	WordBank.reset_progress()
 	for pack: Dictionary in Config.get_word_packs():
 		for entry: Dictionary in pack["words"]:

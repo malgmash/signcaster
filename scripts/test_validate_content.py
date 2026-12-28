@@ -51,5 +51,48 @@ class DifficultyValidationTests(unittest.TestCase):
         self.assertTrue(any("version 2" in e for e in self.errors(self.config)))
 
 
+class StoreValidationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.catalogs = {
+            mode: json.loads((validator.CONTENT / "store" / f"{mode}_catalog.json").read_text())
+            for mode in ("qb", "wizard")
+        }
+
+    def errors(self) -> list[str]:
+        report = validator.Report()
+        def load_catalog(path, _report):
+            return self.catalogs[path.stem.removesuffix("_catalog")]
+        with patch.object(validator, "load", side_effect=load_catalog):
+            validator.validate_store(report, {"group_1", "group_2", "group_3", "group_4"})
+        return report.errors
+
+    def test_shipped_cosmetics_are_valid(self) -> None:
+        self.assertEqual(self.errors(), [])
+
+    def test_gameplay_fields_are_rejected_at_any_depth(self) -> None:
+        item = self.catalogs["qb"]["items"][6]
+        for key in validator.GAMEPLAY_KEYS:
+            with self.subTest(key=key):
+                item[key] = 1
+                self.assertTrue(any("cosmetic only" in e for e in self.errors()))
+                del item[key]
+                item["extra"] = [{"nested": {key: 1}}]
+                self.assertTrue(any("cosmetic only" in e for e in self.errors()))
+                del item["extra"]
+
+    def test_prices_and_free_defaults_are_checked(self) -> None:
+        item = self.catalogs["qb"]["items"][6]
+        for price in [-1, 1.5, True]:
+            item["price"] = price
+            self.assertTrue(any("price must" in e for e in self.errors()))
+        item["price"] = 0
+        item["unlock"] = {"type": "stars", "stars": 30}
+        self.assertTrue(any("free starting" in e for e in self.errors()))
+
+    def test_level_unlocks_cannot_cross_modes(self) -> None:
+        self.catalogs["qb"]["items"][6]["unlock"] = {"type": "level", "level_id": "wizard.group_1.1"}
+        self.assertTrue(any("catalog's mode" in e for e in self.errors()))
+
+
 if __name__ == "__main__":
     unittest.main()
