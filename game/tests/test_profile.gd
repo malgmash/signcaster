@@ -6,6 +6,14 @@ const Storage = preload("res://engine/save_system.gd")
 const Files = preload("res://tests/helpers/failing_save_file.gd")
 const FakeTracker = preload("res://tests/helpers/fake_tracker.gd")
 
+
+class PreferencesStub:
+	extends RefCounted
+
+	func apply(_settings: Dictionary, _loading: bool = false) -> String:
+		return ""
+
+
 var _folder: String
 var _path: String
 var _profile: Node
@@ -22,7 +30,7 @@ func before_each() -> void:
 	_files = Files.new()
 	_save = Storage.new(_path, _files)
 	add_child(_save)
-	_profile = Profile.new()
+	_profile = Profile.new(PreferencesStub.new())
 	add_child(_profile)
 	_profile.open(_save)
 	_old_tracker = ChallengeManager._tracker_client
@@ -76,7 +84,7 @@ func test_purchase_and_equipment_round_trip_with_exact_balance() -> void:
 	Economy.from_dict({})
 	Store.from_dict({})
 	_profile.free()
-	_profile = Profile.new()
+	_profile = Profile.new(PreferencesStub.new())
 	add_child(_profile)
 	_profile.open(_save)
 	assert_eq(Economy.get_balance(), 700)
@@ -130,7 +138,7 @@ func test_daily_claim_and_bonus_persist_in_the_same_completed_level_save() -> vo
 	assert_eq(_save.get_data()["streak"]["days"], 1)
 	assert_eq(_save.get_data()["levels"], {})
 	_profile.free()
-	_profile = Profile.new()
+	_profile = Profile.new(PreferencesStub.new())
 	add_child(_profile)
 	_profile.open(_save)
 	assert_eq(Economy.get_balance(), 75)

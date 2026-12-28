@@ -25,8 +25,14 @@ const STATUS_CONNECTED: String = "connected"
 const STATUS_NO_HAND: String = "no_hand"
 const STATUS_DISCONNECTED: String = "disconnected"
 
-var _listener: PacketPeerUDP = null
+const Listener = preload("res://engine/udp_listener.gd")
+
+var _listener: RefCounted = null
 var _sender: PacketPeerUDP = null
+var _listener_factory: Callable
+var _network_started: bool = false
+var _game_port: int = GAME_PORT
+var _mirror: bool = false
 var _status: String = STATUS_DISCONNECTED
 var _heard: bool = false
 var _last_heard_at: float = 0.0
@@ -37,18 +43,15 @@ var _last_sent: Dictionary = {}
 var _letter_handler: Callable
 
 
-func _init(letter_handler: Callable = Callable()) -> void:
+func _init(letter_handler: Callable = Callable(), listener_factory: Callable = Callable()) -> void:
 	# Tests can observe forwarded letters without touching the live challenge autoload.
 	_letter_handler = letter_handler
+	_listener_factory = listener_factory
 
 
 func _ready() -> void:
-	_listener = PacketPeerUDP.new()
-	var error: Error = _listener.bind(GAME_PORT, HOST)
-	if error != OK:
-		# Another copy of the game may hold the port. Sign it falls back to Read it.
-		push_warning("TrackerClient: could not listen on %s:%d (%s)" % [HOST, GAME_PORT, error])
-		_listener = null
+	# Profile opens after all autoloads and binds the saved port before the main scene.
+	_network_started = true
 	_sender = PacketPeerUDP.new()
 	_sender.set_dest_address(HOST, CONTROL_PORT)
 
@@ -145,13 +148,39 @@ func build_config() -> Dictionary:
 	var tuning: Dictionary = Config.get_tracker()
 	return {
 		"type": "config",
-		# TODO(M10): mirror comes from settings.left_handed, debug_landmarks from a debug toggle.
-		"mirror": false,
+		"mirror": _mirror,
 		"debug_landmarks": false,
 		"min_confidence": float(tuning.get("min_confidence", 0.0)),
 		"hold_frames": int(tuning.get("hold_frames", 0)),
 		"release_frames": int(tuning.get("release_frames", 0)),
 	}
+
+
+## Applies validated receive-port and mirror preferences; an occupied port changes nothing.
+func apply_settings(port: int, mirror: bool) -> bool:
+	if port < 1024 or port > 65535 or port == CONTROL_PORT:
+		return false
+	var changed: bool = port != _game_port or mirror != _mirror
+	if _network_started and (_listener == null or port != _game_port):
+		var candidate: RefCounted = (
+			_listener_factory.call() if _listener_factory.is_valid() else Listener.new()
+		)
+		if candidate.bind(port, HOST) != OK:
+			candidate.close()
+			return false
+		if _listener != null:
+			_listener.close()
+		_listener = candidate
+		changed = true
+		_heard = false
+		_problem = ""
+		_hand_present = true
+		_update_status()
+	_game_port = port
+	_mirror = mirror
+	if changed:
+		send_config()
+	return true
 
 
 ## Tells the tracker which letters a live Sign it challenge expects (a hint only).

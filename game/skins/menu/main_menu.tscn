@@ -1,6 +1,7 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="PackedScene" path="res://skins/menu/save_notice.tscn" id="99_save_notice"]
+[ext_resource type="PackedScene" path="res://skins/menu/settings_menu.tscn" id="settings"]
 [ext_resource type="Script" path="res://skins/menu/main_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://skins/menu/menu_theme.tres" id="2"]
 [ext_resource type="Script" path="res://skins/menu/menu_backdrop.gd" id="3"]
@@ -491,21 +492,6 @@ offset_bottom = 516.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"TitleButton"
 text = "Settings"
-disabled = true
-tooltip_text = "Coming soon"
-
-[node name="Soon" type="Label" parent="Stage/Presentation/TitleScreen/SettingsButton"]
-layout_mode = 0
-offset_left = 200.0
-offset_top = 0.0
-offset_right = 250.0
-offset_bottom = 53.0
-mouse_filter = 2
-theme_type_variation = &"FinePrint"
-text = "Soon"
-vertical_alignment = 1
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 11
 
 [node name="QuitButton" type="Button" parent="Stage/Presentation/TitleScreen"]
 unique_name_in_owner = true
@@ -887,3 +873,6 @@ text = "Daily streak"
 unique_name_in_owner = true
 wait_time = 1.0
 autostart = true
+
+[node name="SettingsMenu" parent="." instance=ExtResource("settings")]
+unique_name_in_owner = true

@@ -84,5 +84,9 @@ signal save_reset(reason: String)
 signal save_failed(reason: String)
 ## A complete progress snapshot was committed to disk.
 signal save_completed
+## Valid preferences were applied. Saving is queued separately at a safe moment.
+signal settings_changed(settings: Dictionary)
+## A settings edit failed; the previous preferences are retained.
+signal settings_failed(reason: String)
 
 @warning_ignore_restore("unused_signal")

@@ -17,6 +17,16 @@ var _leaving: bool = false
 func _ready() -> void:
 	resized.connect(_fit_stage)
 	%PlayButton.pressed.connect(_navigate.bind(_show_modes))
+	%SettingsButton.pressed.connect(_navigate.bind(_open_settings))
+	%SettingsMenu.closed.connect(_settings_closed)
+	%LearnButton.focus_mode = Control.FOCUS_NONE
+	var title_buttons: Array[Control] = [%PlayButton, %SettingsButton, %QuitButton]
+	for index: int in title_buttons.size():
+		var button: Control = title_buttons[index]
+		button.focus_next = button.get_path_to(title_buttons[(index + 1) % title_buttons.size()])
+		button.focus_previous = button.get_path_to(title_buttons[index - 1])
+		button.focus_neighbor_bottom = button.focus_next
+		button.focus_neighbor_top = button.focus_previous
 	%BackButton.pressed.connect(_navigate.bind(_show_title))
 	%QbButton.pressed.connect(_navigate.bind(_go_to.bind(QB_SCENE)))
 	%WizardButton.pressed.connect(_navigate.bind(_go_to.bind(WIZARD_SCENE)))
@@ -58,6 +68,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		or _cursor.busy
 		or _locker.visible
 		or _wizard_shop.visible
+		or %SettingsMenu.visible
 	):
 		return
 	if key.keycode == KEY_F9:
@@ -67,10 +78,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_handle_modes_key(key)
 	elif key.keycode == KEY_UP or key.keycode == KEY_DOWN:
 		get_viewport().set_input_as_handled()
-		if %PlayButton.has_focus():
-			%QuitButton.grab_focus()
-		else:
-			%PlayButton.grab_focus()
+		var buttons: Array[Control] = [%PlayButton, %SettingsButton, %QuitButton]
+		var current: int = buttons.find(get_viewport().gui_get_focus_owner())
+		var direction: int = 1 if key.keycode == KEY_DOWN else -1
+		buttons[posmod(current + direction, buttons.size())].grab_focus()
 
 
 func _handle_modes_key(key: InputEventKey) -> void:
@@ -114,6 +125,18 @@ func _show_modes() -> void:
 	%TitleScreen.hide()
 	%ModesScreen.show()
 	%QbButton.grab_focus()
+
+
+func _open_settings() -> void:
+	%Presentation.hide()
+	%Backdrop.hide()
+	%SettingsMenu.open()
+
+
+func _settings_closed() -> void:
+	%Presentation.show()
+	%Backdrop.show()
+	%SettingsButton.grab_focus()
 
 
 func _open_store() -> void:

@@ -297,7 +297,7 @@ The main menu ports the supplied prototype's title screen and mode selection. Th
 uses the original character layers, seven/eight-second animation tracks, moving stadium/forest
 backdrop and local fonts. Play opens mode selection; choosing QB or Wizard changes scenes, and the selected
 skin starts its own session. Browsing menus never starts or advances a session.
-Learn to Sign and Settings are visibly unavailable pending their own milestones/design work.
+Learn to Sign remains unavailable pending its design work. Settings opens from the title.
 The wallet reads Game and listens to coins_changed. Store and the wallet button open the
 locker room with a Wizard Shop tab; closing it restores mode selection and keyboard focus. The menu blocks
 its navigation shortcuts while the store is open. F9 still opens the debug skin.
@@ -417,3 +417,20 @@ Daily result stars never enter Economy's normal level records. See EVENTS.md and
 - **Integration:** run the game with the debug skin and the fake tracker.
 - **Playtests:** every milestone ends with both of us playing it and writing down what felt bad.
 - **Sign content:** reviewed by Deaf ASL signers before release.
+
+
+## Preferences
+
+The title Settings screen edits a draft. Apply calls Game, which delegates to Profile for
+strict validation, runtime application and a deferred safe save. Back or Escape discards
+unfinished edits and restores title focus. Browsing settings never starts a session.
+Profile preserves unknown loaded fields, rejects unknown edit keys and emits settings_changed
+only after all requested preferences apply. Invalid values or an occupied port emit
+settings_failed and retain the previous settings. Network changes wait until outside study/live.
+
+Preferences applies audio gains to the SFX and Music buses. Zero volume mutes only that bus.
+Audio assets are not bundled yet. Future players must choose the appropriate bus.
+TrackerClient opens the saved localhost receive port when Profile loads. Rebinding tests
+use an injected socket adapter; a failed bind never closes the existing listener. Control
+always goes to 47801. Mirror preferences travel in config on Apply and on reconnect.
+Text sizing, accessible palettes and reduced motion are handled in the next accessibility pass.
