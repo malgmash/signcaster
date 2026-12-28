@@ -17,6 +17,7 @@ func open(storage: Node) -> void:
 	Economy.from_dict(data)
 	Store.from_dict(data)
 	WordBank.restore_progress(data)
+	DailyChallenge.from_dict(data)
 	_settings = Schema.settings(data.get("settings"))
 	_signals = {
 		EventBus.level_completed: _level_completed,
@@ -57,6 +58,7 @@ func flush() -> void:
 	var data: Dictionary = Economy.to_dict()
 	data.merge(Store.to_dict(), true)
 	data.merge(WordBank.get_progress(), true)
+	data.merge(DailyChallenge.to_dict(), true)
 	data["settings"] = get_settings()
 	_storage.update_data(data)
 	_storage.save_now()

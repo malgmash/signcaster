@@ -848,3 +848,42 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="SaveNotice" parent="." instance=ExtResource("99_save_notice")]
+
+[node name="QbDailyButton" type="Button" parent="Stage/Presentation/ModesScreen"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 146.0
+offset_top = 584.0
+offset_right = 456.0
+offset_bottom = 641.0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 19
+text = "QB Daily"
+
+[node name="WizardDailyButton" type="Button" parent="Stage/Presentation/ModesScreen"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 824.0
+offset_top = 584.0
+offset_right = 1134.0
+offset_bottom = 641.0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 19
+text = "Wizard Daily"
+
+[node name="DailyStreak" type="Label" parent="Stage/Presentation/ModesScreen"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 146.0
+offset_top = 646.0
+offset_right = 1134.0
+offset_bottom = 674.0
+theme_type_variation = &"Subtitle"
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+text = "Daily streak"
+
+[node name="DailyRefresh" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 1.0
+autostart = true

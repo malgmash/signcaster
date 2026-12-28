@@ -1,5 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="Script" path="res://skins/debug/daily_debug.gd" id="3_daily"]
 [ext_resource type="PackedScene" path="res://skins/menu/save_notice.tscn" id="99_save_notice"]
 [ext_resource type="Script" path="res://skins/debug/debug_main.gd" id="1_debug"]
 
@@ -211,3 +212,32 @@ layout_mode = 2
 script = ExtResource("2_store")
 
 [node name="SaveNotice" parent="." instance=ExtResource("99_save_notice")]
+
+[node name="DailyControls" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+script = ExtResource("3_daily")
+
+[node name="Play" type="Button" parent="Margin/Rows/DailyControls"]
+layout_mode = 2
+text = "Play daily"
+
+[node name="Date" type="LineEdit" parent="Margin/Rows/DailyControls"]
+custom_minimum_size = Vector2(136, 0)
+layout_mode = 2
+placeholder_text = "YYYY-MM-DD"
+
+[node name="Apply" type="Button" parent="Margin/Rows/DailyControls"]
+layout_mode = 2
+text = "Set test date"
+
+[node name="System" type="Button" parent="Margin/Rows/DailyControls"]
+layout_mode = 2
+text = "System date"
+
+[node name="Status" type="Label" parent="Margin/Rows/DailyControls"]
+layout_mode = 2
+text = "Daily status"
+
+[node name="Refresh" type="Timer" parent="Margin/Rows/DailyControls"]
+wait_time = 1.0
+autostart = true

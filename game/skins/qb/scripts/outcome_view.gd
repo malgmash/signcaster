@@ -318,3 +318,13 @@ func _clear(row: Control) -> void:
 	for child: Node in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
+
+
+func show_daily_done(state: Dictionary) -> void:
+	_banner.text = "DAILY COMPLETE"
+	_retry.hide()
+	_hint.text = (
+		"Daily bonus included: +%d coins. Daily streak: %d." % [state["bonus"], state["days"]]
+	)
+	%StarRule.text = "Daily stars are for this run. Play regular drives to unlock shop items."
+	_menu.grab_focus()

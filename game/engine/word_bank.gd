@@ -78,6 +78,33 @@ func restore_progress(data: Dictionary) -> void:
 		_progress[word_id] = entry
 
 
+## Picks a short daily: due reviews, then familiar words, then capped starter words.
+## Uses a local generator so opening a daily does not reseed ordinary word selection.
+func pick_daily(tier: Dictionary, mode: String, count: int, seed_value: int) -> Array[Dictionary]:
+	var pool: Array[Dictionary] = _matching_words(tier, mode)
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = seed_value
+	for index: int in range(pool.size() - 1, 0, -1):
+		var other: int = random.randi_range(0, index)
+		var swap: Dictionary = pool[index]
+		pool[index] = pool[other]
+		pool[other] = swap
+	var picked: Array[Dictionary] = []
+	var cap: int = int(Config.get_difficulty()["modes"][mode]["max_new_words_per_level"])
+	for priority: int in range(3):
+		var new_count: int = 0
+		for entry: Dictionary in pool:
+			var id: String = entry["id"]
+			var rank: int = 0 if is_due(id) else (1 if _progress.has(id) else 2)
+			if rank != priority or (rank == 2 and new_count >= cap):
+				continue
+			if picked.size() >= count:
+				return picked
+			picked.append(entry)
+			new_count += 1 if rank == 2 else 0
+	return picked
+
+
 ## Picks distinct eligible words, mixing due review with learning and a capped number of new words.
 ## Short introductory levels honor the cap instead of repeating words to fill the level.
 func pick_words(tier: Dictionary, mode: String, count: int) -> Array[Dictionary]:
@@ -139,6 +166,14 @@ func get_word(word_id: String) -> Dictionary:
 			if entry.get("id", "") == word_id:
 				return entry
 	return {}
+
+
+## True if a saved daily word still belongs to an unlocked pack and this mode's tier.
+func is_eligible(word_id: String, tier: Dictionary, mode: String) -> bool:
+	for word: Dictionary in _matching_words(tier, mode):
+		if word["id"] == word_id:
+			return true
+	return false
 
 
 func _matching_words(tier: Dictionary, mode: String) -> Array[Dictionary]:

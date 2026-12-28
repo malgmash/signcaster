@@ -29,6 +29,10 @@ func _ready() -> void:
 	_wizard_shop.set_other_store(_locker)
 	EventBus.coins_changed.connect(_on_coins_changed)
 	EventBus.item_equipped.connect(_on_item_equipped)
+	%QbDailyButton.pressed.connect(_navigate.bind(_open_daily.bind("qb")))
+	%WizardDailyButton.pressed.connect(_navigate.bind(_open_daily.bind("wizard")))
+	%DailyRefresh.timeout.connect(_refresh_daily)
+	_refresh_daily()
 	_refresh_wizard()
 	%Coins.set_amount(Game.get_coin_balance())
 	for decoration: Control in %Coins.get_children():
@@ -153,3 +157,27 @@ func _go_to(scene_path: String) -> void:
 		return
 	_leaving = true
 	get_tree().change_scene_to_file(scene_path)
+
+
+func _open_daily(mode: String) -> void:
+	if Game.request_daily(mode):
+		_go_to(QB_SCENE if mode == "qb" else WIZARD_SCENE)
+
+
+func _refresh_daily() -> void:
+	var state: Dictionary = Game.get_daily_state("qb")
+	%DailyStreak.text = (
+		"One daily, either mode.  Daily streak: %d   /   Freezes: %d"
+		% [state["days"], state["freezes"]]
+	)
+	for mode: String in ["qb", "wizard"]:
+		var button: Button = %QbDailyButton if mode == "qb" else %WizardDailyButton
+		button.disabled = not state["available"]
+		if state["completed"]:
+			button.text = "Daily complete"
+		elif state["clock_earlier"]:
+			button.text = "Check device date"
+		else:
+			button.text = (
+				"%s Daily  /  +%d coins" % ["QB" if mode == "qb" else "Wizard", state["bonus"]]
+			)
