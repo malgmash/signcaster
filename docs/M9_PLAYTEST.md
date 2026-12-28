@@ -3,7 +3,7 @@
 Open `game/project.godot`, run, then choose **Play > Wizard** or press 2 on mode selection.
 A webcam is not needed. Sign cards are explicit placeholders pending reviewed ASL media;
 memorize the word in the spellbook to exercise the Read it gameplay loop.
-M5 tracker work remains with its owner. Progress remains in memory until M10 saves arrive.
+M5 tracker work remains with its owner. Progress now saves on this device; see M10_PLAYTEST.md for a fresh test profile.
 
 1. Stay in the spellbook for at least 20 seconds. Nothing advances until **I'm ready!**,
    Enter or Space. Check the two cream pages, wizard, forest, spell word and sign cards.

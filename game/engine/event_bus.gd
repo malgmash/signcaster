@@ -80,5 +80,9 @@ signal difficulty_adjusted(knob: String, value: float)
 signal paused_changed(paused: bool)
 ## The save file was unreadable, was kept as save.bad.json, and a fresh save started.
 signal save_reset(reason: String)
+## A save could not be loaded safely or written; the previous file is kept.
+signal save_failed(reason: String)
+## A complete progress snapshot was committed to disk.
+signal save_completed
 
 @warning_ignore_restore("unused_signal")

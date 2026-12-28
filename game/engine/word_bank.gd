@@ -1,13 +1,14 @@
 extends Node
 ## Word packs, spaced repetition boxes and word picking.
 ##
-## Progress is held in memory until saves arrive in M10.
+## SaveSystem persists detached progress snapshots at safe moments.
 ## See docs/ARCHITECTURE.md, "Picking the next challenge".
 
 ## The mode whose words must all be kid_safe.
 const KIDS_MODE: String = "wizard"
 ## Packs with this unlock type are open from the start.
 const DEFAULT_UNLOCK: String = "default"
+const SaveSchema = preload("res://engine/save_schema.gd")
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _session_count: int = 0
@@ -54,6 +55,27 @@ func is_due(word_id: String) -> bool:
 ## A detached snapshot in the documented save format; no data is written to disk.
 func get_progress() -> Dictionary:
 	return {"session_count": _session_count, "words": _progress.duplicate(true)}
+
+
+## Restores valid progress while retaining unknown words and extra per-word fields.
+func restore_progress(data: Dictionary) -> void:
+	_session_count = SaveSchema.whole(data.get("session_count"))
+	_progress.clear()
+	var words: Variant = data.get("words", {})
+	if not words is Dictionary:
+		return
+	var boxes: int = int(Config.get_difficulty()["review"]["boxes"])
+	for word_id: Variant in words:
+		if not word_id is String or not words[word_id] is Dictionary:
+			continue
+		var entry: Dictionary = words[word_id].duplicate(true)
+		entry["box"] = maxi(1, SaveSchema.whole(entry.get("box"), boxes))
+		entry["last_seen_session"] = SaveSchema.whole(
+			entry.get("last_seen_session"), _session_count
+		)
+		entry["seen"] = SaveSchema.whole(entry.get("seen"))
+		entry["correct"] = mini(int(entry["seen"]), SaveSchema.whole(entry.get("correct")))
+		_progress[word_id] = entry
 
 
 ## Picks distinct eligible words, mixing due review with learning and a capped number of new words.

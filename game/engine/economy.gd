@@ -1,7 +1,7 @@
 extends Node
 ## Coins, stars and bonuses. One wallet shared by both modes.
 ##
-## State stays in memory. M10 will persist to_dict() through SaveSystem.
+## Profile persists to_dict() through SaveSystem at safe moments.
 
 # Largest whole number that JSON can round-trip without losing a coin.
 const MAX_COINS: int = 9007199254740991

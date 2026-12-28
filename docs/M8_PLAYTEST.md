@@ -118,7 +118,7 @@ menu-store purchase/equip, shortcut isolation and cursor restoration on menu exi
 ## Limits of this milestone
 
 - Wallet, stars, inventory and equipment stay in memory across modes, drives and menu trips.
-  Closing the game resets them. Disk saves arrive in M10.
+  Progress now saves on this device. See M10_PLAYTEST.md for resetting a test profile.
 - The locker room uses the supplied prototype's theme and artwork, adapted to the existing
   12-item catalog. Its eight placeholder QB skin slots and rarity tiers are not content changes.
   Final catalog PNGs are still pending, so the validator's 24 missing-art warnings remain
