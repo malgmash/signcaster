@@ -2,6 +2,7 @@ extends Control
 ## Independent decorative rigs follow the original CSS tracks on one clock per scene.
 
 const Motion = preload("res://skins/menu/menu_motion.gd")
+const WizardCharacter = preload("res://skins/wizard/scripts/wizard_character.gd")
 const ART: String = "res://skins/menu/art/"
 
 @export_enum("Title", "QB card", "Wizard card") var scene: int = 0
@@ -9,6 +10,7 @@ const ART: String = "res://skins/menu/art/"
 var elapsed: float = 0.0
 var _parts: Dictionary = {}
 var _origins: Dictionary = {}
+var _wizard_art: Control
 
 
 func _ready() -> void:
@@ -127,13 +129,20 @@ func _defender(ground: Vector2, width: float, plain: bool) -> void:
 func _wizard(ground: Vector2, width: float) -> void:
 	var dimensions: Vector2 = Vector2(width, width * 190.0 / 130.0)
 	var body: Control = _rig("wizard", ground, dimensions)
-	_layer(body, "wizard", dimensions)
-	var hat: TextureRect = _layer(body, "wizard_hat", dimensions)
+	_wizard_art = WizardCharacter.new()
+	_wizard_art.size = dimensions
+	body.add_child(_wizard_art)
+	var hat: TextureRect = _wizard_art.hat
 	hat.pivot_offset = Vector2(63, 74) * width / 130.0
 	_parts["wizard_hat"] = hat
-	var tip: TextureRect = _layer(body, "wizard_wand_tip", dimensions)
+	var tip: TextureRect = _wizard_art.tip
 	tip.pivot_offset = Vector2(123, 78) * width / 130.0
 	_parts["wizard_tip"] = tip
+
+
+func set_wizard_equipment(equipped: Dictionary) -> void:
+	if is_instance_valid(_wizard_art):
+		_wizard_art.apply_equipment(equipped)
 
 
 func _monster(ground: Vector2, width: float) -> void:

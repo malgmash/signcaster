@@ -317,3 +317,23 @@ func test_purchase_confirmation_resets_after_filter_changes_and_reopening() -> v
 	card._button.pressed.emit()
 	assert_eq(Store.get_equipped("qb", "football"), "qb.football.glow")
 	assert_eq(Game.get_coin_balance(), 20)
+
+
+func test_wizard_tab_from_qb_returns_to_the_same_completed_drive() -> void:
+	_finish_drive()
+	_open_store()
+	_locker.get_node("%WizardTab").pressed.emit()
+	var shop: Control = _view.get_node("%WizardShop")
+	assert_true(shop.visible)
+	assert_false(_locker.visible)
+	assert_eq(shop.get_node("%Coins").get_amount(), 70)
+	assert_eq(shop.get_node("%Stars").text, "0 Wizard stars")
+	var key: InputEventKey = InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_SPACE
+	_view._unhandled_input(key)
+	assert_eq(ChallengeManager.get_state(), "level_done")
+	shop.close()
+	assert_true(_outcome.visible)
+	assert_true(_outcome.get_node("%StoreButton").has_focus())
+	assert_eq(Game.get_coin_balance(), 70)

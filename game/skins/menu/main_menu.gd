@@ -1,5 +1,5 @@
 extends Control
-## Title, mode selection and the existing locker room. Only a game skin starts a session.
+## Title, mode selection and the two cosmetic stores. Only a game skin starts a session.
 
 const QB_SCENE: String = "res://skins/qb/qb_main.tscn"
 const WIZARD_SCENE: String = "res://skins/wizard/wizard_main.tscn"
@@ -10,6 +10,7 @@ var _screen: String = "title"
 var _leaving: bool = false
 
 @onready var _cursor: Control = %MenuCursor
+@onready var _wizard_shop: Control = %WizardShop
 @onready var _locker: Control = %LockerRoom
 
 
@@ -23,7 +24,12 @@ func _ready() -> void:
 	%WalletButton.pressed.connect(_navigate.bind(_open_store))
 	%QuitButton.pressed.connect(get_tree().quit)
 	_locker.closed.connect(_store_closed)
+	_wizard_shop.closed.connect(_store_closed)
+	_locker.set_other_store(_wizard_shop)
+	_wizard_shop.set_other_store(_locker)
 	EventBus.coins_changed.connect(_on_coins_changed)
+	EventBus.item_equipped.connect(_on_item_equipped)
+	_refresh_wizard()
 	%Coins.set_amount(Game.get_coin_balance())
 	for decoration: Control in %Coins.get_children():
 		decoration.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -34,11 +40,21 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus.coins_changed.is_connected(_on_coins_changed):
 		EventBus.coins_changed.disconnect(_on_coins_changed)
+	if EventBus.item_equipped.is_connected(_on_item_equipped):
+		EventBus.item_equipped.disconnect(_on_item_equipped)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
-	if key == null or not key.pressed or key.echo or _leaving or _cursor.busy or _locker.visible:
+	if (
+		key == null
+		or not key.pressed
+		or key.echo
+		or _leaving
+		or _cursor.busy
+		or _locker.visible
+		or _wizard_shop.visible
+	):
 		return
 	if key.keycode == KEY_F9:
 		get_viewport().set_input_as_handled()
@@ -97,7 +113,7 @@ func _show_modes() -> void:
 
 
 func _open_store() -> void:
-	if _screen != "modes" or _locker.visible:
+	if _screen != "modes" or _locker.visible or _wizard_shop.visible:
 		return
 	%Presentation.hide()
 	%Backdrop.hide()
@@ -112,6 +128,18 @@ func _store_closed() -> void:
 
 func _on_coins_changed(balance: int, _delta: int, _reason: String) -> void:
 	%Coins.set_amount(balance, %ModesScreen.is_visible_in_tree())
+
+
+func _on_item_equipped(_slot: String, item_id: String) -> void:
+	if item_id.begins_with("wizard."):
+		_refresh_wizard()
+
+
+func _refresh_wizard() -> void:
+	var equipped: Dictionary = Game.get_store_state("wizard")["equipped"]
+	_cursor.set_equipment(equipped)
+	%TitleScreen.get_node("Characters").set_wizard_equipment(equipped)
+	%WizardButton.get_node("Characters").set_wizard_equipment(equipped)
 
 
 func _fit_stage() -> void:

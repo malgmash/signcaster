@@ -2,6 +2,7 @@ extends Control
 ## The prototype wand, short click sparks and smoke during pointer navigation.
 
 const WAND: Texture2D = preload("res://skins/menu/art/wand.svg")
+const CRYSTAL_WAND: Texture2D = preload("res://skins/wizard/art/cursor_crystal.svg")
 const MAX_PARTICLES: int = 96
 const SPARK_COUNT: int = 11
 const TRAVEL_SECONDS: float = 0.7
@@ -10,6 +11,8 @@ const SMOKE_TAIL: float = 0.26
 
 var pointer_activation: bool = false
 var busy: bool = false
+var _wand_texture: Texture2D = WAND
+var _tip_color: Color = Color("ffcf4a")
 var _pointer: Vector2 = Vector2(-100, -100)
 var _wand_visible: bool = false
 var _elapsed: float = 0.0
@@ -135,7 +138,7 @@ func _draw() -> void:
 	if not _wand_visible:
 		return
 	var pulse: float = 0.5 - 0.5 * cos(_elapsed * TAU / 3.2)
-	draw_circle(_pointer, lerpf(8, 16, pulse), Color(1, 0.812, 0.29, lerpf(0.2, 0.5, pulse)))
+	draw_circle(_pointer, lerpf(8, 16, pulse), Color(_tip_color, lerpf(0.2, 0.5, pulse)))
 	var click_phase: float = clampf((_elapsed - _click_time) / 0.22, 0.0, 1.0)
 	var angle: float = deg_to_rad(-14.0 * sin(click_phase * PI))
 	var hovered: Control = get_viewport().gui_get_hovered_control()
@@ -143,7 +146,7 @@ func _draw() -> void:
 	if hot:
 		angle += deg_to_rad(-10.0)
 	draw_set_transform(_pointer, angle, Vector2.ONE * (1.08 if hot else 1.0))
-	draw_texture_rect(WAND, Rect2(-9, -9, 64, 64), false)
+	draw_texture_rect(_wand_texture, Rect2(-9, -9, 64, 64), false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -166,3 +169,10 @@ func _smoke_texture() -> GradientTexture2D:
 	texture.width = 64
 	texture.height = 64
 	return texture
+
+
+func set_equipment(equipped: Dictionary) -> void:
+	var crystal: bool = equipped.get("wand") == "wizard.wand.crystal"
+	_wand_texture = CRYSTAL_WAND if crystal else WAND
+	_tip_color = Color("9ff7e6") if crystal else Color("ffcf4a")
+	queue_redraw()

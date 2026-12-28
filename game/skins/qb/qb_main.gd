@@ -36,6 +36,7 @@ var _live: bool = false
 @onready var _huddle: Control = %HuddleView
 @onready var _outcome: Control = %OutcomeView
 @onready var _pause_overlay: Control = %PauseOverlay
+@onready var _wizard_shop: Control = %WizardShop
 @onready var _locker: Control = %LockerRoom
 @onready var _coins: HBoxContainer = %CoinCounter
 
@@ -88,6 +89,10 @@ func _exit_tree() -> void:
 
 
 func _connect_views() -> void:
+	_locker.set_other_store(_wizard_shop)
+	_wizard_shop.set_other_store(_locker)
+	_locker.closed.connect(_store_closed)
+	_wizard_shop.closed.connect(_store_closed)
 	_huddle.ready_pressed.connect(Game.skip_study)
 	_outcome.retry_pressed.connect(_on_retry_pressed)
 	_outcome.store_pressed.connect(_open_store)
@@ -106,7 +111,7 @@ func _resize_stage() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _locker.visible:
+	if _locker.visible or _wizard_shop.visible:
 		return
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var left_click: bool = (
@@ -437,3 +442,7 @@ func _refresh_accepted() -> void:
 	%AcceptedLetters.text = (
 		"Letters: " + _accepted + "_".repeat(maxi(0, count - _accepted.length()))
 	)
+
+
+func _store_closed() -> void:
+	_outcome.get_node("%StoreButton").grab_focus()

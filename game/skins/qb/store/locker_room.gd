@@ -7,6 +7,8 @@ const ItemCard = preload("res://skins/qb/store/store_item_card.gd")
 const MODE: String = "qb"
 const PROTOTYPE_SIZE: Vector2 = Vector2(1280, 720)
 
+var _other_store: Control
+
 var _state: Dictionary = {}
 var _cards: Dictionary = {}
 var _selected: String = ""
@@ -29,6 +31,8 @@ func _ready() -> void:
 	EventBus.item_purchased.connect(_on_item_purchased)
 	EventBus.purchase_failed.connect(_on_purchase_failed)
 	EventBus.item_equipped.connect(_on_item_equipped)
+	%WizardTab.pressed.connect(_switch_store)
+	EventBus.stars_changed.connect(_on_stars_changed)
 	_refresh()
 	_build_filters()
 	var items: Array = _state["items"].duplicate()
@@ -234,3 +238,23 @@ func _fit_stage() -> void:
 	var factor: float = minf(size.x / PROTOTYPE_SIZE.x, size.y / PROTOTYPE_SIZE.y)
 	%Stage.scale = Vector2.ONE * factor
 	%Stage.position = (size - PROTOTYPE_SIZE * factor) / 2.0
+
+
+func set_other_store(other: Control) -> void:
+	_other_store = other
+	%WizardTab.disabled = false
+	%WizardTab.tooltip_text = "Open the Wizard Shop"
+
+
+func _switch_store() -> void:
+	if not is_instance_valid(_other_store):
+		return
+	_confirmed = ""
+	%ToastTimer.stop()
+	%ToastLayer.hide()
+	hide()
+	_other_store.open()
+
+
+func _on_stars_changed(_level_id: String, _stars: int) -> void:
+	_refresh()

@@ -10,7 +10,7 @@ without the tracker, challenges use Read it. M5 tracker work stays with its owne
 2. Choose **Play** to see the two mode cards. Learn to Sign and Settings are marked
    as unavailable. QB and Wizard are playable. Use Tab and Enter/Space, or press 1 on mode selection.
 3. Choose **Store**, click the wallet, or press S. The locker room opens without starting a
-   drive. On fresh progress the wallet is zero, so paid items explain how many coins are needed.
+   drive. Its Wizard Shop tab switches catalogs without starting a session. On fresh progress the wallet is zero, so paid items explain how many coins are needed.
 4. Press Esc in the store. It returns to mode selection with Store focused. Press Esc again
    to return to the title. F9 opens the debug skin outside the store.
 5. Pointer navigation shows sparks and a brief smoke transition. Keyboard navigation is

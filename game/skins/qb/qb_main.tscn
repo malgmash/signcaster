@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://skins/qb/qb_main.gd" id="1"]
 
@@ -27,6 +27,8 @@
 [ext_resource type="FontFile" path="res://ui/fonts/bebas_neue/bebas_neue.ttf" id="13"]
 
 [ext_resource type="FontFile" path="res://ui/fonts/fredoka/fredoka.ttf" id="14"]
+
+[ext_resource type="PackedScene" path="res://skins/wizard/store/wizard_shop.tscn" id="30"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.035, 0.055, 0.11, 0.92)
@@ -467,3 +469,9 @@ text = "Main menu"
 [node name="LockerRoom" parent="Stage" instance=ExtResource("11")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="WizardShop" parent="Stage" instance=ExtResource("30")]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0

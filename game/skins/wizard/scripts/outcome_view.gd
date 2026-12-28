@@ -182,7 +182,7 @@ func show_path_done(
 	_next_path.visible = has_next_path
 	_retry.text = "Replay path (R)"
 	_retry.show()
-	_store.hide()  # Enabled by the separate Wizard shop pass.
+	_store.show()
 	_menu.show()
 	_earned.show()
 	_earned.set_amount(0)

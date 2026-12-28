@@ -14,7 +14,7 @@ var _hovered: Dictionary = {}
 
 func _ready() -> void:
 	for button: Button in [
-		%PlayButton, %QuitButton, %BackButton, %QbButton, %StoreButton, %WalletButton
+		%PlayButton, %QuitButton, %BackButton, %QbButton, %WizardButton, %StoreButton, %WalletButton
 	]:
 		_origins[button] = button.position
 		button.pivot_offset = button.size / 2.0
@@ -47,7 +47,7 @@ func _animate(button: Button) -> void:
 	if _tweens.has(button) and _tweens[button].is_valid():
 		_tweens[button].kill()
 	var active: bool = _hovered.get(button, false) or button.has_focus()
-	var card: bool = button.name == &"QbButton"
+	var card: bool = button.name in [&"QbButton", &"WizardButton"]
 	var tween: Tween = create_tween().set_parallel(true)
 	_tweens[button] = tween
 	var lift: float = (-6.0 if card else -2.0) if active else 0.0

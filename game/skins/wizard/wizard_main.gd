@@ -36,6 +36,8 @@ var _live: bool = false
 @onready var _spellbook: Control = %Spellbook
 @onready var _outcome: Control = %OutcomeView
 @onready var _pause_overlay: Control = %PauseOverlay
+@onready var _shop: Control = %WizardShop
+@onready var _locker: Control = %LockerRoom
 @onready var _coins: HBoxContainer = %CoinCounter
 
 
@@ -87,6 +89,11 @@ func _exit_tree() -> void:
 
 
 func _connect_views() -> void:
+	_shop.set_other_store(_locker)
+	_locker.set_other_store(_shop)
+	_shop.closed.connect(_store_closed)
+	_locker.closed.connect(_store_closed)
+	_outcome.store_pressed.connect(_open_store)
 	_spellbook.ready_pressed.connect(Game.skip_study)
 	_outcome.retry_pressed.connect(_on_retry_pressed)
 	_outcome.next_wave_pressed.connect(Game.next_challenge)
@@ -104,6 +111,8 @@ func _resize_stage() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _shop.visible or _locker.visible:
+		return
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var left_click: bool = (
 		mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT
@@ -145,6 +154,8 @@ func _handle_letter(key: InputEventKey) -> bool:
 	# R retries after a missed spell; during a wave every letter is part of the word.
 	if typed == "R" and _outcome.is_offering_retry():
 		_on_retry_pressed()
+	elif typed == "S" and _path_done:
+		_open_store()
 	else:
 		Game.submit_typed_letter(typed)
 	return true
@@ -427,3 +438,12 @@ func _refresh_accepted() -> void:
 	%AcceptedLetters.text = (
 		"Letters: " + _accepted + "_".repeat(maxi(0, count - _accepted.length()))
 	)
+
+
+func _open_store() -> void:
+	if _path_done:
+		_shop.open()
+
+
+func _store_closed() -> void:
+	_outcome.get_node("%StoreButton").grab_focus()

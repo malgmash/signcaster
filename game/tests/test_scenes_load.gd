@@ -6,6 +6,7 @@ extends GutTest
 
 const SCENES: PackedStringArray = [
 	"res://skins/wizard/wizard_main.tscn",
+	"res://skins/wizard/store/wizard_shop.tscn",
 	"res://skins/wizard/scenes/spellbook.tscn",
 	"res://skins/wizard/scenes/outcome_view.tscn",
 	"res://skins/menu/main_menu.tscn",
