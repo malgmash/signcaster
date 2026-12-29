@@ -32,6 +32,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if get_meta("reduce_motion", false):
+		return
 	elapsed += delta
 	if not %TitleScreen.visible:
 		return
@@ -53,12 +55,27 @@ func _animate(button: Button) -> void:
 		return
 	if _tweens.has(button) and _tweens[button].is_valid():
 		_tweens[button].kill()
+	if get_meta("reduce_motion", false):
+		button.position = button.get_meta("layout_origin", _origins[button])
+		button.scale = Vector2.ONE
+		return
 	var active: bool = _hovered.get(button, false) or button.has_focus()
 	var card: bool = button.name in [&"QbButton", &"WizardButton"]
 	var tween: Tween = create_tween().set_parallel(true)
 	_tweens[button] = tween
 	var lift: float = (-6.0 if card else -2.0) if active else 0.0
-	tween.tween_property(button, "position", _origins[button] + Vector2(0, lift), HOVER_SECONDS)
+	tween.tween_property(
+		button,
+		"position",
+		button.get_meta("layout_origin", _origins[button]) + Vector2(0, lift),
+		HOVER_SECONDS
+	)
 	tween.tween_property(
 		button, "scale", Vector2.ONE * (1.02 if card and active else 1.0), HOVER_SECONDS
 	)
+
+
+func set_accessibility(settings: Dictionary) -> void:
+	if settings.get("reduce_motion", false):
+		for button: Button in _origins:
+			_animate(button)

@@ -15,6 +15,7 @@ var _leaving: bool = false
 
 
 func _ready() -> void:
+	preload("res://skins/menu/accessibility.gd").attach(self)
 	resized.connect(_fit_stage)
 	%PlayButton.pressed.connect(_navigate.bind(_show_modes))
 	%SettingsButton.pressed.connect(_navigate.bind(_open_settings))

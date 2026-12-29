@@ -37,7 +37,7 @@ func replace_with_signs(word: String) -> void:
 
 
 func _place() -> void:
-	position = Vector2(100, 348 - size.y)
+	position = Vector2(100, (390 if get_meta("text_scale", 1.0) > 1.0 else 348) - size.y)
 	queue_redraw()
 
 

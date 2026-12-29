@@ -7,6 +7,9 @@ var _mirror: CheckButton
 var _sfx: HSlider
 var _music: HSlider
 var _port: SpinBox
+var _text_size: HSlider
+var _palette: CheckButton
+var _motion: CheckButton
 var _message: Label
 var _content: VBoxContainer
 var _focus_controls: Array[Control] = []
@@ -14,6 +17,15 @@ var _focus_controls: Array[Control] = []
 
 func _ready() -> void:
 	_content = %Content
+	_text_size = _volume("Text size", "TextSize")
+	_text_size.min_value = 50
+	_text_size.max_value = 300
+	_text_size.step = 25
+	_description("Larger text uses roomier panels. Scroll or Tab to reach every control.")
+	_palette = _toggle("Colorblind-safe status colors", "ColorblindPalette")
+	_description("Blue for success, amber for misses. Words and symbols also show the result.")
+	_motion = _toggle("Reduce motion", "ReduceMotion")
+	_description("Stops decorative loops, shakes and particles. Gameplay timers still work.")
 	_mirror = CheckButton.new()
 	_mirror.text = "Mirror hands"
 	_mirror.name = "MirrorHands"
@@ -66,12 +78,15 @@ func _input(event: InputEvent) -> void:
 func open() -> void:
 	var values: Dictionary = Game.get_settings()
 	_mirror.button_pressed = values["mirror_hands"]
+	_text_size.value = float(values["text_scale"]) * 100.0
+	_palette.button_pressed = values["colorblind_palette"]
+	_motion.button_pressed = values.get("reduce_motion", false)
 	_sfx.value = float(values["sfx_volume"]) * 100.0
 	_music.value = float(values["music_volume"]) * 100.0
 	_port.value = values["tracker_port"]
 	_message.text = Game.get_settings_error()
 	show()
-	_mirror.grab_focus()
+	_text_size.grab_focus()
 	%Scroll.scroll_vertical = 0
 
 
@@ -87,6 +102,9 @@ func _apply() -> void:
 		. set_settings(
 			{
 				"mirror_hands": _mirror.button_pressed,
+				"text_scale": _text_size.value / 100.0,
+				"colorblind_palette": _palette.button_pressed,
+				"reduce_motion": _motion.button_pressed,
 				"sfx_volume": _sfx.value / 100.0,
 				"music_volume": _music.value / 100.0,
 				"tracker_port": int(_port.value),
@@ -130,6 +148,15 @@ func _volume(title: String, node_name: String) -> HSlider:
 	slider.value_changed.emit(slider.value)
 	_focus_controls.append(slider)
 	return slider
+
+
+func _toggle(caption: String, node_name: String) -> CheckButton:
+	var toggle: CheckButton = CheckButton.new()
+	toggle.name = node_name
+	toggle.text = caption
+	_content.add_child(toggle)
+	_focus_controls.append(toggle)
+	return toggle
 
 
 func _description(text: String) -> void:

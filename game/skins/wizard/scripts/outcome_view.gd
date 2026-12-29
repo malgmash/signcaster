@@ -83,7 +83,7 @@ func set_challenge(challenge: Dictionary) -> void:
 func show_success(result: Dictionary) -> void:
 	var fast: bool = result["grade"] == "fast"
 	_results[_slot] = {"word": _word, "grade": result["grade"]}
-	_show("MAGIC!" if fast else "SPELL CAST!", Style.OK)
+	_show("MAGIC!" if fast else "SPELL CAST!", Style.good(self))
 	_detail.text = (
 		"What a sparkling spell!" if fast else "You did it! The monster turned into stars."
 	)
@@ -101,7 +101,7 @@ func show_success(result: Dictionary) -> void:
 	_hint.show()
 	_next_wave.show()
 	_reaction("MAGIC!" if fast else "SPELL CAST!", Style.GOLD)
-	if fast:
+	if fast and not get_meta("reduce_motion", false):
 		_confetti.show()
 		_confetti.restart()
 
@@ -109,7 +109,7 @@ func show_success(result: Dictionary) -> void:
 func show_fail(reason: String, letters_correct: int, letters_total: int) -> void:
 	_prior_fasts = 0
 	_results[_slot] = {"word": _word, "grade": "fail"}
-	_show("OOPS!", Style.BAD)
+	_show("OOPS!", Style.bad(self))
 	_detail.text = FAIL_REASONS.get(reason, "Try this spell again.")
 	_near_miss.text = (
 		"1 letter away!"
@@ -165,8 +165,9 @@ func show_path_done(
 		var star: Label = %Stars.get_child(i)
 		star.modulate = Style.GOLD if i < stars else Color("2c3350")
 		star.pivot_offset = star.size / 2.0
-		star.scale = Vector2.ONE * (0.1 if i < stars else 1.0)
-		if i < stars:
+		var animate: bool = i < stars and not get_meta("reduce_motion", false)
+		star.scale = Vector2.ONE * (0.1 if animate else 1.0)
+		if animate:
 			var pop: Tween = _motion().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			pop.tween_interval(0.18 * (i + 1))
 			pop.tween_property(star, "scale", Vector2.ONE, 0.5)
@@ -178,7 +179,7 @@ func show_path_done(
 		var caption: String = "%s %s" % [char(10007) if failed else char(10003), entry["word"]]
 		if entry["grade"] == "fast":
 			caption += " / fast"
-		_chip(%PathWords, caption, Style.BAD if failed else Style.OK)
+		_chip(%PathWords, caption, Style.bad(self) if failed else Style.good(self))
 	_next_path.visible = has_next_path
 	_retry.text = "Replay path (R)"
 	_retry.show()
@@ -189,7 +190,7 @@ func show_path_done(
 	_earned.set_amount(coins, true)
 	_hint.text = "Perfect path! Bonus included." if perfect else "Coins earned this path"
 	_hint.show()
-	if stars == 3:
+	if stars == 3 and not get_meta("reduce_motion", false):
 		_confetti.show()
 		_confetti.restart()
 	if has_next_path:
@@ -230,7 +231,7 @@ func _show(banner: String, color: Color) -> void:
 	surface.shadow_offset = Vector2(0, 20)
 	_box.add_theme_stylebox_override("panel", surface)
 	_banner.text = banner
-	%Icon.text = char(10007) if color == Style.BAD else char(10003)
+	%Icon.text = char(10007) if color == Style.bad(self) else char(10003)
 	%Icon.add_theme_stylebox_override("normal", Style.box(color, 27))
 	%Icon.show()
 	_detail.text = ""
@@ -252,6 +253,9 @@ func _show(banner: String, color: Color) -> void:
 		element.hide()
 	_next_wave.text = "Finish path (Enter)" if _slot + 1 == _count else "Next wave (Enter)"
 	show()
+	if get_meta("reduce_motion", false):
+		%Center.modulate.a = 1.0
+		return
 	%Center.modulate.a = 0.0
 	var pop: Tween = _motion()
 	if color != Style.LINE:
@@ -270,7 +274,7 @@ func _letters(accepted: int) -> void:
 		var correct: bool = i < accepted
 		var fill: Color = Color(0.1, 0.4, 0.25, 0.3) if correct else Color.TRANSPARENT
 		tile.add_theme_stylebox_override(
-			"normal", Style.box(fill, 10, Style.OK if correct else Style.LINE)
+			"normal", Style.box(fill, 10, Style.good(self) if correct else Style.LINE)
 		)
 		tile.add_theme_color_override("font_color", Color.WHITE if correct else Style.MUTED)
 		%WordRow.add_child(tile)
@@ -290,6 +294,9 @@ func _chip(parent: Control, caption: String, color: Color = Style.LINE) -> void:
 
 
 func _reaction(caption: String, color: Color) -> void:
+	if get_meta("reduce_motion", false):
+		%Reaction.hide()
+		return
 	%Reaction.text = caption
 	%Reaction.modulate = color
 	%Reaction.show()

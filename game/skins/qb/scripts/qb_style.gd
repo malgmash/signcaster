@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Accessibility = preload("res://ui/accessibility.gd")
 ## Presentation values from the supplied prototype, shared by QB views only.
 
 const DISPLAY: Font = preload("res://ui/fonts/bebas_neue/bebas_neue.ttf")
@@ -51,3 +53,11 @@ static func primary(button: Button) -> void:
 	surface.content_margin_bottom = 10
 	for state: String in ["normal", "hover", "pressed"]:
 		button.add_theme_stylebox_override(state, surface)
+
+
+static func good(node: Node) -> Color:
+	return Accessibility.good(node, OK)
+
+
+static func bad(node: Node) -> Color:
+	return Accessibility.bad(node, BAD)

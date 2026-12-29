@@ -75,6 +75,7 @@ func test_settings_round_trip_applies_mirror_port_and_both_audio_buses() -> void
 		"music_volume": 0.25,
 		"text_scale": 1.5,
 		"colorblind_palette": true,
+		"reduce_motion": true,
 	}
 	assert_true(Game.set_settings(changed))
 	await get_tree().process_frame
@@ -112,6 +113,7 @@ func test_invalid_edits_change_nothing_and_do_not_save() -> void:
 		{"text_scale": "large"},
 		{"text_scale": true},
 		{"colorblind_palette": "yes"},
+		{"reduce_motion": 1},
 		{"future_key": false},
 	]
 	for change: Dictionary in invalid:

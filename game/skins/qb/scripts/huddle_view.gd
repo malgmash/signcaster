@@ -49,6 +49,9 @@ func show_huddle(word: String, seconds: float, boss_intro: bool = false) -> void
 		_study_tween.tween_property(%StudyRing, "remaining", 0.0, seconds)
 	visible = true
 	$PlayCard.pivot_offset = $PlayCard.size / 2.0
+	if get_meta("reduce_motion", false):
+		$PlayCard.scale = Vector2.ONE
+		return
 	$PlayCard.scale = Vector2.ONE * 0.92
 	_pop = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_pop.tween_property($PlayCard, "scale", Vector2.ONE, 0.3)

@@ -433,4 +433,17 @@ Audio assets are not bundled yet. Future players must choose the appropriate bus
 TrackerClient opens the saved localhost receive port when Profile loads. Rebinding tests
 use an injected socket adapter; a failed bind never closes the existing listener. Control
 always goes to 47801. Mirror preferences travel in config on Apply and on reconnect.
-Text sizing, accessible palettes and reduced motion are handled in the next accessibility pass.
+Each root skin attaches a presentation bridge that queries Game and listens for settings_changed.
+The bridge passes a snapshot to dumb UI helpers, tags decorative views, and handles widgets
+created after the screen opens. UI helpers never read autoloads. Font sizes are based on
+original values so repeated application cannot compound scaling. Large display lettering
+and sign-art labels keep their original sizes. The fixed prototype layout remains at 100%;
+larger reading sizes reflow mode cards, stores, study cards and HUD areas, with scrolling
+for long settings/results/catalog content. Keyboard focus follows scrollable controls.
+
+The optional palette uses blue for success and amber for misses. Status marks, result words,
+letter check/cross symbols and timer length/seconds remain available without distinguishing
+colors. Reduced motion stops decorative loops, cursor particles, shakes, count-up effects,
+celebration particles and pop-ins. Enemy distance, remaining-time bars and the memory bubble's
+fade/flash deadlines still communicate the same engine state. No preference alters grading,
+difficulty, timers, word selection or the economy.

@@ -4,6 +4,7 @@ extends Control
 signal selected(item_id: String)
 signal action_requested(item_id: String)
 
+const Accessibility = preload("res://ui/accessibility.gd")
 const ItemIcon = preload("res://skins/qb/store/item_icon.gd")
 const CardShader: Shader = preload("res://ui/concept_card.gdshader")
 const ShadowShader: Shader = preload("res://ui/concept_card_shadow.gdshader")
@@ -141,7 +142,7 @@ func _update_price() -> void:
 	_chip.modulate = Color.WHITE
 	if _item.get("equipped", false):
 		_price.text = "✓ Equipped"
-		background = SUCCESS
+		background = Accessibility.good(self, SUCCESS)
 		foreground = Color("06210f")
 	elif _item.get("owned", false):
 		_price.text = "Equip"
@@ -180,7 +181,7 @@ func _update_border() -> void:
 	panel.set_border_width_all(2)
 	panel.set_corner_radius_all(16)
 	if _item.get("equipped", false):
-		panel.border_color = SUCCESS
+		panel.border_color = Accessibility.good(self, SUCCESS)
 		panel.set_border_width_all(3)
 	_button.add_theme_stylebox_override("normal", panel)
 	var hover: StyleBoxFlat = panel.duplicate()
@@ -210,6 +211,9 @@ func _on_focus() -> void:
 func _animate_lift() -> void:
 	if _lift != null and _lift.is_valid():
 		_lift.kill()
+	if get_meta("reduce_motion", false):
+		_button.position.y = 0.0
+		return
 	_lift = create_tween()
 	var target: float = HOVER_LIFT if _pointer_over or _button.has_focus() else 0.0
 	_shadow.visible = target != 0.0 and not _item.get("equipped", false)
@@ -219,3 +223,21 @@ func _animate_lift() -> void:
 func _resize_shadow() -> void:
 	_shadow.size = _button.size + Vector2.ONE * SHADOW_MARGIN * 2.0
 	_shadow.material.set_shader_parameter("card_size", _button.size)
+
+
+func set_accessibility(_settings: Dictionary) -> void:
+	_update_price()
+	_update_border()
+	_animate_lift()
+
+
+func layout_text(factor: float) -> void:
+	custom_minimum_size = Vector2(156, 206 + maxf(0.0, factor - 1.0) * 110)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_price.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rows: Control = _title.get_parent()
+	rows.offset_top = 26 + maxf(0.0, factor - 1.0) * 16
+	_chip.size_flags_horizontal = (
+		Control.SIZE_EXPAND_FILL if factor > 1.0 else Control.SIZE_SHRINK_CENTER
+	)

@@ -34,7 +34,10 @@ func set_equipment(equipped: Dictionary) -> void:
 	if is_instance_valid(_player):
 		_player.rotation = 0.0
 		_player.apply_equipment(_equipped)
-		if _equipped.get("celebration") == "qb.celebration.victory_dance":
+		if (
+			_equipped.get("celebration") == "qb.celebration.victory_dance"
+			and not get_meta("reduce_motion", false)
+		):
 			_motion = create_tween().set_loops(2)
 			_motion.tween_property(_player, "rotation", -0.18, DANCE_SECONDS)
 			_motion.tween_property(_player, "rotation", 0.18, DANCE_SECONDS)
@@ -57,3 +60,9 @@ func _draw() -> void:
 		Color("a5b4d8") if _equipped.get("stadium") == "qb.stadium.night" else Color.WHITE
 	)
 	draw_texture_rect(STADIUM, Rect2(Vector2.ZERO, size), false, tint)
+
+
+func set_accessibility(settings: Dictionary) -> void:
+	if settings.get("reduce_motion", false) and _motion != null and _motion.is_valid():
+		_motion.kill()
+		_player.rotation = 0.0

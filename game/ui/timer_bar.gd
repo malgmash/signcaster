@@ -35,3 +35,15 @@ func set_ratio(ratio: float) -> void:
 		_fill.bg_color = warn_color
 	else:
 		_fill.bg_color = safe_color
+
+
+## Uses blue/amber and retains the bar length as a non-color indication of time.
+func set_accessibility(settings: Dictionary) -> void:
+	if not has_meta("original_colors"):
+		set_meta("original_colors", [safe_color, warn_color, danger_color])
+	var original: Array = get_meta("original_colors")
+	var accessible: bool = settings.get("colorblind_palette", false)
+	safe_color = Color("72c8ff") if accessible else original[0]
+	warn_color = Color("fff2b2") if accessible else original[1]
+	danger_color = Color("ffbf69") if accessible else original[2]
+	set_ratio(value)

@@ -28,6 +28,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if get_meta("reduce_motion", false):
+		return
 	if _paused or not is_visible_in_tree() or not pet.visible:
 		return
 	_elapsed += delta

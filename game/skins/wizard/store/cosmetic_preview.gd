@@ -32,6 +32,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if get_meta("reduce_motion", false):
+		return
 	if not is_visible_in_tree():
 		return
 	_elapsed += delta

@@ -38,6 +38,7 @@ var _bubble_hidden: bool = false
 
 
 func _ready() -> void:
+	preload("res://skins/menu/accessibility.gd").attach(self)
 	%StartButton.pressed.connect(_on_start_pressed)
 	%SkipButton.pressed.connect(Game.skip_study)
 	%GiveUpButton.pressed.connect(Game.give_up)
@@ -232,7 +233,10 @@ func _on_letter_accepted(_challenge_id: String, letter: String, _index: int) -> 
 
 
 func _on_letter_rejected(_challenge_id: String, letter: String, index: int) -> void:
-	_show_event("Wrong letter %s for slot %d" % [letter, index + 1], REJECTED_COLOR)
+	_show_event(
+		"Wrong letter %s for slot %d" % [letter, index + 1],
+		preload("res://ui/accessibility.gd").bad(self, REJECTED_COLOR)
+	)
 
 
 func _on_letter_removed(_challenge_id: String, index: int) -> void:

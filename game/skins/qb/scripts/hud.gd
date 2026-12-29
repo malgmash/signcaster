@@ -13,7 +13,9 @@ var _combo_multiplier: float = 1.0
 func configure(rules: Dictionary) -> void:
 	_rules = rules
 	%PocketTimer.warn_below = float(rules["fast_threshold"])
-	%FastMarker.position.x = 16 + 488 * float(rules["fast_threshold"])
+	%FastMarker.position.x = (
+		%PocketTimer.position.x + %PocketTimer.size.x * float(rules["fast_threshold"])
+	)
 
 
 func reset_drive() -> void:
@@ -67,7 +69,7 @@ func _draw_dots() -> void:
 		dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		dot.add_theme_font_size_override("font_size", 13)
 		var grade: String = _grades[i]
-		var color: Color = Style.BAD if grade == "fail" else Style.OK
+		var color: Color = Style.bad(self) if grade == "fail" else Style.good(self)
 		var completed: bool = not grade.is_empty()
 		dot.text = (char(10007) if grade == "fail" else char(10003)) if completed else str(i + 1)
 		var fill: Color = color if completed else Color(1, 1, 1, 0.1)

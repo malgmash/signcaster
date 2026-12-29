@@ -135,7 +135,7 @@ func test_settings_browsing_isolates_shortcuts_discards_edits_and_restores_focus
 	_view.get_node("%SettingsButton").pressed.emit()
 	var settings: Control = _view.get_node("%SettingsMenu")
 	assert_true(settings.visible)
-	assert_true(settings._mirror.has_focus())
+	assert_true(settings._text_size.has_focus())
 	settings._mirror.button_pressed = not Game.get_settings()["mirror_hands"]
 	for code: Key in [KEY_F9, KEY_1, KEY_2, KEY_S, KEY_ESCAPE]:
 		_key(code)

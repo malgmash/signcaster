@@ -42,6 +42,10 @@ func show_spellbook(word: String, _seconds: float, boss_intro: bool = false) -> 
 	show()
 	%Book.show()
 	%Book.pivot_offset = %Book.size / 2.0
+	if get_meta("reduce_motion", false):
+		%Book.scale = Vector2.ONE
+		%ReadyButton.grab_focus()
+		return
 	%Book.scale = Vector2.ONE * 0.92
 	_pop = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_pop.tween_property(%Book, "scale", Vector2.ONE, 0.3)

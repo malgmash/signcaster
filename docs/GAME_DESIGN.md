@@ -127,7 +127,10 @@ Progress stays in memory until saves arrive in M10. Wizard mode always keeps the
 - Read it mode needs no webcam, so anyone with a keyboard can play.
 - Left-handed signers can mirror the tracker input in settings.
 - Colorblind-safe palettes for success and fail states. Never rely on color alone.
-- Text size setting. Sound is never required to play.
+- Text size setting. Larger reading sizes use roomy, scrollable panels. Existing large title
+  lettering and sign art keep their original sizes. Sound is never required to play.
+- Reduced motion stops decorative loops, particles and shakes. Timer and memory cues retain
+  the same gameplay timing.
 
 ## Content
 
