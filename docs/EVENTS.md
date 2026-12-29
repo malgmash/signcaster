@@ -59,6 +59,8 @@ Rules:
 | `paused_changed` | `paused: bool` | Game paused or resumed |
 | `save_failed` | `reason: String` | Saving failed (`write_failed`) or the original could not safely be opened (`load_blocked`). Query `Game.get_save_status()` for a friendly message |
 | `save_completed` | | A complete progress snapshot was committed |
+| `settings_changed` | `settings: Dictionary` | Valid preferences were applied; a safe save is queued separately |
+| `settings_failed` | `reason: String` | An edit failed validation or could not open its port; previous preferences are retained |
 | `save_reset` | `reason: String` | The save file was unreadable, was kept as save.bad.json, and a fresh save started |
 
 ## Challenge dictionary
@@ -121,8 +123,9 @@ the streak. Result displays should keep the applied multiplier distinct from the
 | `start_daily(mode: String) -> bool` | Destination skin starts its session and connects signals first, then consumes the request. True if a daily started; false means use normal level entry |
 | `set_debug_date(date: String) -> bool` | Debug builds only, outside study/live: set YYYY-MM-DD or empty for system date. False rejects invalid dates or active play. Does not change timer time |
 | `get_save_status() -> Dictionary` | Detached save status: loaded, read_only, write_failed, message and absolute path. Startup messages remain available to screens opened later |
-| `get_settings() -> Dictionary` | Detached saved settings. Controls and applying accessibility/audio settings arrive in M11 |
-| `set_settings(changes: Dictionary) -> void` | Updates known settings and queues a safe save. A live challenge defers the write until level completion or quit |
+| `get_settings() -> Dictionary` | Detached saved preferences, including retained unknown fields |
+| `set_settings(changes: Dictionary) -> bool` | Applies valid known settings and queues a safe save. False preserves previous preferences. Tracker edits are rejected during study/live; other writes wait until safe |
+| `get_settings_error() -> String` | Latest settings error, including a saved port that could not be opened at startup. Empty after a successful apply |
 | `get_coin_balance() -> int` | Shared wallet balance |
 | `get_store_state(mode: String) -> Dictionary` | Detached snapshot: `balance`, per-mode best-star total `stars`, `items` (catalog entries plus `owned`, `equipped`, `unlocked`), and `equipped` (slot to item id) |
 | `buy_item(item_id: String) -> void` | Store purchase |

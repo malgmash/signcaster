@@ -14,7 +14,14 @@ var _hovered: Dictionary = {}
 
 func _ready() -> void:
 	for button: Button in [
-		%PlayButton, %QuitButton, %BackButton, %QbButton, %WizardButton, %StoreButton, %WalletButton
+		%PlayButton,
+		%SettingsButton,
+		%QuitButton,
+		%BackButton,
+		%QbButton,
+		%WizardButton,
+		%StoreButton,
+		%WalletButton
 	]:
 		_origins[button] = button.position
 		button.pivot_offset = button.size / 2.0

@@ -267,9 +267,14 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
 - Saves happen after level completion, purchase, equip, settings changes, return to menu
   and application exit. Writes wait while a live challenge is active, including while paused.
   Quitting ends the challenge before the final synchronous flush.
-- Known settings are validated; extra settings survive. Text scale accepts 0.5 to 3.0,
-  volumes 0 to 1, and tracker ports whole numbers from 1024 to 65535. Invalid settings use
-  documented defaults. Persisting settings does not yet implement M11's controls/effects.
+- Known settings are validated; extra saved settings survive. Text scale accepts 0.5 to 3.0,
+  volumes 0 to 1, and tracker receive ports whole numbers from 1024 to 65535, except 47801
+  (reserved for tracker control). Invalid values use documented defaults on load.
+  Edits through Game reject invalid values and unknown keys instead of silently defaulting.
+  An occupied new port rejects the entire edit and keeps the previous listener and settings.
+  A saved port that is unavailable at startup is retained, with an error in Settings; Read it
+  and audio preferences remain available. Text sizing and palette presentation are the next
+  accessibility pass. Sound effects and music have separate buses; zero volume mutes a bus.
 - Command-line scripts (including GUT) and editor import never open the player's profile.
   Save tests use explicit temporary paths and injected file operations.
 

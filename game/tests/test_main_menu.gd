@@ -123,10 +123,30 @@ func test_store_isolates_mode_shortcuts_and_keeps_its_own_escape_action() -> voi
 
 
 func test_unavailable_features_are_disabled_and_wallet_art_does_not_block_clicks() -> void:
-	for name: String in ["%LearnButton", "%SettingsButton"]:
-		assert_true(_view.get_node(name).disabled)
+	assert_true(_view.get_node("%LearnButton").disabled)
+	assert_false(_view.get_node("%SettingsButton").disabled)
 	for decoration: Control in _view.get_node("%Coins").get_children():
 		assert_eq(decoration.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
+func test_settings_browsing_isolates_shortcuts_discards_edits_and_restores_focus() -> void:
+	_key(KEY_DOWN)
+	assert_true(_view.get_node("%SettingsButton").has_focus())
+	_view.get_node("%SettingsButton").pressed.emit()
+	var settings: Control = _view.get_node("%SettingsMenu")
+	assert_true(settings.visible)
+	assert_true(settings._mirror.has_focus())
+	settings._mirror.button_pressed = not Game.get_settings()["mirror_hands"]
+	for code: Key in [KEY_F9, KEY_1, KEY_2, KEY_S, KEY_ESCAPE]:
+		_key(code)
+	assert_eq(_view.destination, "")
+	assert_true(settings.visible)
+	settings.close()
+	assert_true(_view.get_node("%SettingsButton").has_focus())
+	assert_true(_view.get_node("%Presentation").visible)
+	settings.open()
+	assert_eq(settings._mirror.button_pressed, Game.get_settings()["mirror_hands"])
+	assert_signal_not_emitted(EventBus, "session_started")
 
 
 func test_freeing_menu_disconnects_events_and_restores_system_cursor() -> void:

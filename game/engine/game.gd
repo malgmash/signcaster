@@ -125,17 +125,23 @@ func get_save_status() -> Dictionary:
 	return SaveSystem.get_status()
 
 
-## Saved settings, retained for the settings controls in M11.
+## Detached saved preferences, including any fields retained from a future version.
 func get_settings() -> Dictionary:
 	return (
 		_profile.get_settings() if is_instance_valid(_profile) else SaveSchema.SETTINGS.duplicate()
 	)
 
 
-## Changes known settings and saves at the next safe moment.
-func set_settings(changes: Dictionary) -> void:
+## Applies valid settings and queues a safe save; false leaves the previous values intact.
+func set_settings(changes: Dictionary) -> bool:
 	if is_instance_valid(_profile):
-		_profile.set_settings(changes)
+		return _profile.set_settings(changes)
+	return false
+
+
+## Latest settings error, including a port that could not be opened at startup.
+func get_settings_error() -> String:
+	return _profile.get_settings_error() if is_instance_valid(_profile) else ""
 
 
 ## Daily status for a mode; reading never starts a session.

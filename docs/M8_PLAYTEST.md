@@ -7,8 +7,7 @@ without the tracker, challenges use Read it. M5 tracker work stays with its owne
 
 1. Watch the stadium/forest backdrop, floating SIGN tiles and character loops. The QB throws
    after recovering from the tackle; the wizard's hat flies off, then the spell flips the monster.
-2. Choose **Play** to see the two mode cards. Learn to Sign and Settings are marked
-   as unavailable. QB and Wizard are playable. Use Tab and Enter/Space, or press 1 on mode selection.
+2. Choose **Play** to see the two mode cards. Learn to Sign is marked as unavailable. Settings opens from the title. QB and Wizard are playable. Use Tab and Enter/Space, or press 1 on mode selection.
 3. Choose **Store**, click the wallet, or press S. The locker room opens without starting a
    drive. Its Wizard Shop tab switches catalogs without starting a session. On fresh progress the wallet is zero, so paid items explain how many coins are needed.
 4. Press Esc in the store. It returns to mode selection with Store focused. Press Esc again
@@ -125,7 +124,7 @@ menu-store purchase/equip, shortcut isolation and cursor restoration on menu exi
   expected. The original sibling `../ui-concept/` remains separate and unchanged.
 - Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
 - The title, mode cards, QB gameplay, results and pause screens use prototype art and layout.
-  Learn to Sign requires a separate design pass; Settings and reduced-motion controls are still
+  Learn to Sign requires a separate design pass; reduced-motion controls are still
   pending. The prototype's title loops currently play continuously.
 - Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
 - The QB visual port is split into field/huddle/HUD and results/pause PRs. Both target `main`.

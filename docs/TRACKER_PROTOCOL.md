@@ -8,7 +8,13 @@ tracker  --(UDP 127.0.0.1:47800)-->  game   (results)
 game     --(UDP 127.0.0.1:47801)-->  tracker (control)
 ```
 
-Ports are configurable (`settings.tracker_port` in the save file, `--game-port` and `--control-port` on the tracker).
+`settings.tracker_port` changes the game's receive port (default 47800). Start the tracker
+with the matching `--game-port`. The game continues sending control to 47801, so leave the
+tracker's `--control-port` at that default. 47801 cannot also be a game receive port.
+Settings binds a new localhost listener before closing the previous one; failure preserves
+the previous listener and settings. A successful switch clears stale connection status.
+The saved port is opened at startup. If unavailable, Read it remains playable and Settings
+explains the error. Mirror hands sends a config immediately after Apply and on reconnect.
 
 ## Rules
 
