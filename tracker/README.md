@@ -68,3 +68,11 @@ It prints a report and saves `models/letters.npz`. Then restart the tracker to l
 ```
 
 Close the game and any running tracker first. For 30 seconds, sign letters you trained: hold each still until it prints, then drop your hand. It reports frame rate, time per stage, letter latency and CPU, with PASS or FAIL against the budgets in docs/ARCHITECTURE.md. Nothing is sent anywhere. Add `--show` to see the preview, but that adds CPU.
+
+## Trace hand movement (for double letters)
+
+```powershell
+.venv\Scripts\python tools\trace.py --word MOON
+```
+
+Sign a word. The console prints one line per run of the same confident letter: its frames, how far the hand travelled in palm sizes, and the biggest single jump. Sign MOON and then MON to compare a repeated letter with ordinary drift. Numbers only: nothing is saved or sent. Press Q in the window to stop.
