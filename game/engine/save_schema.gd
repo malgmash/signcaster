@@ -9,6 +9,7 @@ const SETTINGS: Dictionary = {
 	"sfx_volume": 0.8,
 	"music_volume": 0.6,
 	"colorblind_palette": false,
+	"reduce_motion": false,
 	"tracker_port": 47800,
 }
 

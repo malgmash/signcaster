@@ -71,6 +71,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if get_meta("reduce_motion", false):
+		return
 	if _paused:
 		return
 	_elapsed += delta
@@ -131,7 +133,9 @@ func set_approach(progress: float) -> void:
 
 
 func _pose_monster() -> void:
-	var bob: float = sin(_elapsed * PI / 0.5) if _live else 0.0
+	var bob: float = (
+		sin(_elapsed * PI / 0.5) if _live and not get_meta("reduce_motion", false) else 0.0
+	)
 	_monster.position = MONSTER_SPOT - Vector2(APPROACH_DISTANCE * _approach, _monster.size.y)
 	_monster.position.y -= 6 * absf(bob)
 	_monster.rotation_degrees = bob * 4
@@ -164,6 +168,8 @@ func set_paused(paused: bool) -> void:
 
 func cast(_fast: bool) -> void:
 	_live = false
+	if get_meta("reduce_motion", false):
+		return
 	_spell.position = _wizard.position + _wizard.size * Vector2(123.0 / 130.0, 78.0 / 190.0)
 	_spell.scale = Vector2.ONE
 	_spell.show()
@@ -187,6 +193,8 @@ func _poof() -> void:
 
 func bonk() -> void:
 	_live = false
+	if get_meta("reduce_motion", false):
+		return
 	var approach: Tween = _motion()
 	approach.tween_method(set_approach, _approach, 1.0, 0.26)
 	approach.tween_callback(_glitter_burp)

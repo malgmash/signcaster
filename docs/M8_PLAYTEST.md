@@ -124,8 +124,8 @@ menu-store purchase/equip, shortcut isolation and cursor restoration on menu exi
   expected. The original sibling `../ui-concept/` remains separate and unchanged.
 - Wizard store logic is available through the facade and debug panel; the Wizard shop UI is M9.
 - The title, mode cards, QB gameplay, results and pause screens use prototype art and layout.
-  Learn to Sign requires a separate design pass; reduced-motion controls are still
-  pending. The prototype's title loops currently play continuously.
+  Learn to Sign requires a separate design pass. M11 Settings now provides reduced motion
+  and text sizing; see M11_PLAYTEST.md.
 - Existing sign-card placeholders and real-camera M6 checks are unchanged. M5 is not part of M8.
 - The QB visual port is split into field/huddle/HUD and results/pause PRs. Both target `main`.
   Merge the field pass first, then include the updated main history in the results branch.

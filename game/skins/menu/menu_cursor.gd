@@ -42,6 +42,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed():
 		pointer_activation = false
 		_release_pointer()
+	elif get_meta("reduce_motion", false):
+		_release_pointer()
 	elif event is InputEventMouseMotion:
 		_pointer = get_global_transform_with_canvas().affine_inverse() * event.position
 		_wand_visible = true
@@ -59,7 +61,7 @@ func _input(event: InputEvent) -> void:
 func travel(action: Callable) -> void:
 	if busy:
 		return
-	if not pointer_activation:
+	if not pointer_activation or get_meta("reduce_motion", false):
 		action.call()
 		return
 	busy = true
@@ -176,3 +178,10 @@ func set_equipment(equipped: Dictionary) -> void:
 	_wand_texture = CRYSTAL_WAND if crystal else WAND
 	_tip_color = Color("9ff7e6") if crystal else Color("ffcf4a")
 	queue_redraw()
+
+
+func set_accessibility(settings: Dictionary) -> void:
+	if settings.get("reduce_motion", false):
+		_particles.clear()
+		_smoking = false
+		_release_pointer()

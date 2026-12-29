@@ -33,7 +33,7 @@ func set_amount(amount: int, animate: bool = false) -> void:
 	_target = amount
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	if animate and is_inside_tree():
+	if animate and is_inside_tree() and not get_meta("reduce_motion", false):
 		_tween = create_tween()
 		_tween.tween_method(_show_amount, _shown, float(amount), COUNT_SECONDS)
 	else:
@@ -43,6 +43,12 @@ func set_amount(amount: int, animate: bool = false) -> void:
 ## The supplied amount, independent of the cosmetic count animation.
 func get_amount() -> int:
 	return _target
+
+
+## Reduced motion displays the full amount immediately, including mid-animation changes.
+func set_accessibility(settings: Dictionary) -> void:
+	if settings.get("reduce_motion", false):
+		set_amount(_target)
 
 
 func _show_amount(value: float) -> void:

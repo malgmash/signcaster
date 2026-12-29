@@ -2,11 +2,14 @@ extends HBoxContainer
 ## Plain daily/date controls for deterministic local playtests.
 
 
+func _enter_tree() -> void:
+	EventBus.streak_updated.connect(_streak_updated)
+
+
 func _ready() -> void:
 	$Play.pressed.connect(_play)
 	$Apply.pressed.connect(_apply_date)
 	$System.pressed.connect(_system_date)
-	EventBus.streak_updated.connect(_streak_updated)
 	$Refresh.timeout.connect(_refresh)
 	_refresh()
 

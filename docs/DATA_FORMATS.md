@@ -228,6 +228,7 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
     "sfx_volume": 0.8,
     "music_volume": 0.6,
     "colorblind_palette": false,
+    "reduce_motion": false,
     "tracker_port": 47800
   }
 }
@@ -273,8 +274,10 @@ Plain numbers only, so loading it can never run code, and the tracker needs nump
   Edits through Game reject invalid values and unknown keys instead of silently defaulting.
   An occupied new port rejects the entire edit and keeps the previous listener and settings.
   A saved port that is unavailable at startup is retained, with an error in Settings; Read it
-  and audio preferences remain available. Text sizing and palette presentation are the next
-  accessibility pass. Sound effects and music have separate buses; zero volume mutes a bus.
+  and audio preferences remain available. Sound effects and music have separate buses; zero
+  volume mutes a bus. `reduce_motion` defaults to false in old saves without changing version 2.
+  Text scale changes reading text; existing large display lettering and reviewed-art regions
+  keep their original sizes. Larger reading sizes use expanded layouts and scrolling.
 - Command-line scripts (including GUT) and editor import never open the player's profile.
   Save tests use explicit temporary paths and injected file operations.
 

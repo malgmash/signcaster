@@ -43,6 +43,7 @@ var _live: bool = false
 
 
 func _ready() -> void:
+	preload("res://skins/menu/accessibility.gd").attach(self)
 	resized.connect(_resize_stage)
 	_resize_stage()
 	_hud.configure(Game.get_scoring_rules())
@@ -426,7 +427,7 @@ func _on_tracker_status_changed(status: String) -> void:
 	match status:
 		"connected":
 			%TrackerStatus.text = "Camera: tracker connected"
-			%TrackerIcon.modulate = Color(0.4, 0.9, 0.5)
+			%TrackerIcon.modulate = Style.good(self)
 		"no_hand":
 			%TrackerStatus.text = "Camera: no hand detected"
 			%TrackerIcon.modulate = Color(1, 0.87, 0.5)
@@ -437,6 +438,8 @@ func _on_tracker_status_changed(status: String) -> void:
 
 func _on_sign_it_unavailable(_reason: String) -> void:
 	%FallbackBanner.text = "Tracker unavailable. Read the signs and type to keep playing."
+	if get_meta("text_scale", 1.0) > 1.0:
+		%FallbackBanner.text = "Camera unavailable. Read it: type to continue."
 	%FallbackBanner.show()
 
 
@@ -448,6 +451,8 @@ func _refresh_direction() -> void:
 		if signing
 		else "Type each letter in order. Backspace to correct."
 	)
+	if signing and get_meta("text_scale", 1.0) > 1.0:
+		%InputHint.text = "Sign each letter. Hold it steady until accepted."
 	_huddle.set_challenge(_challenge)
 
 

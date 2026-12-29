@@ -65,6 +65,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if get_meta("reduce_motion", false):
+		return
 	if _paused:
 		return
 	_elapsed += delta
@@ -115,7 +117,9 @@ func set_rush(progress: float) -> void:
 func _pose_defenders() -> void:
 	for i: int in range(_defenders.size()):
 		var foe: TextureRect = _defenders[i]
-		var bob: float = sin(_elapsed * PI / 0.32) if _live else 0.0
+		var bob: float = (
+			sin(_elapsed * PI / 0.32) if _live and not get_meta("reduce_motion", false) else 0.0
+		)
 		foe.position = (
 			DEFENDER_SPOTS[i] - Vector2(RUSH_DISTANCE * _rush, foe.size.y + 6.0 * absf(bob))
 		)
@@ -149,6 +153,8 @@ func set_paused(paused: bool) -> void:
 
 func throw(deep: bool) -> void:
 	_live = false
+	if get_meta("reduce_motion", false):
+		return
 	var arm: Tween = _motion()
 	arm.tween_property(_qb.arm, "rotation_degrees", 105.0, 0.16)
 	arm.tween_property(_qb.arm, "rotation_degrees", 0.0, 0.19)
@@ -169,6 +175,8 @@ func _flight(progress: float, deep: bool) -> void:
 
 func sack() -> void:
 	_live = false
+	if get_meta("reduce_motion", false):
+		return
 	var close: Tween = _motion()
 	close.tween_method(set_rush, _rush, 1.0, 0.26)
 	var fall: Tween = _motion()

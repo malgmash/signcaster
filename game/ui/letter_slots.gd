@@ -25,6 +25,7 @@ const CORNER_RADIUS: int = 6
 
 var _slots: Array[Label] = []
 var _shake: Tween = null
+var _shake_home: float = 0.0
 
 
 ## Builds [param length] empty slots.
@@ -55,6 +56,7 @@ func setup(length: int) -> void:
 			mark.add_theme_font_size_override("font_size", 13)
 			mark.hide()
 			slot.add_child(mark)
+	_refresh_accessibility()
 
 
 ## Shows [param letter] in slot [param index].
@@ -91,9 +93,12 @@ func _unflash(slot: Label) -> void:
 
 
 func _start_shake() -> void:
+	if get_meta("reduce_motion", false):
+		return
 	if _shake != null and _shake.is_valid():
 		return
 	var home: float = position.x
+	_shake_home = home
 	_shake = create_tween()
 	for _i: int in range(SHAKE_STEPS):
 		_shake.tween_property(self, "position:x", home + SHAKE_PIXELS, SHAKE_STEP_SECONDS)
@@ -108,6 +113,28 @@ func _box(color: Color) -> StyleBoxFlat:
 	box.set_border_width_all(3)
 	box.border_color = border_color
 	return box
+
+
+## Keeps accepted/missed symbols visible and supplies the accessible status palette.
+func set_accessibility(settings: Dictionary) -> void:
+	if settings.get("reduce_motion", false) and _shake != null and _shake.is_valid():
+		_shake.kill()
+		position.x = _shake_home
+	if not has_meta("original_colors"):
+		set_meta("original_colors", [filled_color, reject_color])
+	var original: Array = get_meta("original_colors")
+	filled_color = Color("194762") if settings.get("colorblind_palette", false) else original[0]
+	reject_color = Color("735022") if settings.get("colorblind_palette", false) else original[1]
+	_refresh_accessibility()
+
+
+func _refresh_accessibility() -> void:
+	for slot: Label in _slots:
+		if not slot.text.is_empty():
+			set_letter(_slots.find(slot), slot.text)
+		if slot.has_node("Mark"):
+			var mark: Label = slot.get_node("Mark")
+			mark.position.x = slot.size.x - 18
 
 
 func _mark(slot: Label, caption: String, color: Color) -> void:
