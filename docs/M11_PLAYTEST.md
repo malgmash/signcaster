@@ -65,9 +65,10 @@ The reading-size setting scales body text and controls. It does not change sign 
 
 ## Accessibility validation
 
-- 270 GUT tests and 2011 assertions pass, including settings round trips with reduced motion,
+- 271 GUT tests and 2014 assertions pass, including settings round trips with reduced motion,
   success/miss symbols in both modes, timer palettes, non-compounding font sizes and restoring
-  the original layout after enlarging text.
+  the original layout after enlarging text. Debug daily controls stay connected when entering
+  and leaving the scrolling layout.
 - Windows OpenGL checks complete a full QB drive and Wizard path using keyboard input at
   150%, including pause/resume, both stores, results and 960x540 / 1280x900 windows.
 - Settings, title, mode cards, store, study, live and success screens were rendered at 300%.

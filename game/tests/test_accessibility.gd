@@ -128,3 +128,16 @@ func test_timer_palette_has_three_states_without_changing_deadlines() -> void:
 	timer.set_ratio(0.1)
 	assert_eq(timer._fill.bg_color, Presentation.BAD)
 	assert_eq(timer.value, 0.1)
+
+
+func test_debug_daily_listener_survives_entering_and_leaving_large_text_scroll() -> void:
+	_view = load("res://skins/debug/debug_main.tscn").instantiate()
+	add_child(_view)
+	var controls: Node = _view.get_node("MarginReadingScroll/Margin/Rows/DailyControls")
+	assert_true(EventBus.streak_updated.is_connected(controls._streak_updated))
+	_profile.values["text_scale"] = 1.0
+	EventBus.settings_changed.emit(_profile.values)
+	assert_true(_view.has_node("Margin/Rows/DailyControls"))
+	assert_true(EventBus.streak_updated.is_connected(controls._streak_updated))
+	EventBus.streak_updated.emit(1, 0)
+	await get_tree().process_frame

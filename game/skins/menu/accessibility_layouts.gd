@@ -98,13 +98,14 @@ static func _unwrap(node: Control) -> void:
 	scroll.queue_free()
 	node.custom_minimum_size = node.get_meta("reading_minimum")
 	var anchors: Vector4 = node.get_meta("reading_anchors")
-	node.anchor_left = anchors.x
-	node.anchor_top = anchors.y
-	node.anchor_right = anchors.z
-	node.anchor_bottom = anchors.w
+	node.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var original: Rect2 = node.get_meta("original_rect")
 	node.position = original.position
 	node.size = original.size
+	node.set_anchor(SIDE_LEFT, anchors.x, false)
+	node.set_anchor(SIDE_TOP, anchors.y, false)
+	node.set_anchor(SIDE_RIGHT, anchors.z, false)
+	node.set_anchor(SIDE_BOTTOM, anchors.w, false)
 
 
 static func _title(node: Control, factor: float) -> void:
